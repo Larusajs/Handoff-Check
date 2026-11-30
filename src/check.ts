@@ -1,4 +1,5 @@
 import type { Handoff, VerificationResult } from "./contracts.js";
+import { type RelationResult, relationsText } from "./relations.js";
 import { markdownText, terminalText, verificationMarkdown } from "./render.js";
 import type { ReviewResult } from "./review.js";
 import { reviewText } from "./review.js";
@@ -9,7 +10,7 @@ export type Section<T> =
   | { status: "passed" | "attention"; result: T }
   | { status: "invalid"; error: string }
   | { status: "not-requested" };
-export interface CombinedCheck {
+export interface CombinedCheckV1 {
   schemaVersion: 1;
   kind: "combined-check";
   status: "passed" | "attention" | "invalid";
@@ -36,14 +37,22 @@ export interface CombinedCheck {
   };
   notice: string;
 }
+export interface CombinedCheckV2
+  extends Omit<CombinedCheckV1, "schemaVersion" | "checks"> {
+  schemaVersion: 2;
+  checks: CombinedCheckV1["checks"] & {
+    relations: Exclude<Section<RelationResult>, { status: "not-requested" }>;
+  };
+}
+export type CombinedCheck = CombinedCheckV1 | CombinedCheckV2;
 
 export function combineChecks(
   context: Pick<
-    CombinedCheck,
+    CombinedCheckV1,
     "scope" | "asOf" | "profile" | "projectId" | "activeConstraintCount"
   >,
-  checks: CombinedCheck["checks"],
-): CombinedCheck {
+  checks: CombinedCheckV1["checks"],
+): CombinedCheckV1 {
   const sections = Object.values(checks);
   const count = (status: Section<unknown>["status"]) =>
     sections.filter((s) => s.status === status).length;
@@ -71,6 +80,34 @@ export function combineChecks(
   };
 }
 
+export function combineRelationChecks(
+  base: CombinedCheckV1,
+  relations: CombinedCheckV2["checks"]["relations"],
+): CombinedCheckV2 {
+  const checks = { ...base.checks, relations };
+  const sections = Object.values(checks);
+  const count = (status: Section<unknown>["status"]) =>
+    sections.filter((section) => section.status === status).length;
+  const summary = {
+    requestedChecks: 4 - count("not-requested"),
+    passedChecks: count("passed"),
+    attentionChecks: count("attention"),
+    invalidChecks: count("invalid"),
+    notRequestedChecks: count("not-requested"),
+  };
+  return {
+    ...base,
+    schemaVersion: 2,
+    checks,
+    summary,
+    status: summary.invalidChecks
+      ? "invalid"
+      : summary.attentionChecks
+        ? "attention"
+        : "passed",
+  };
+}
+
 export function combinedText(
   report: CombinedCheck,
   markdown: boolean,
@@ -92,6 +129,8 @@ export function combinedText(
         lines.push(reviewText(section.result as ReviewResult, markdown));
       else if (name === "sources")
         lines.push(sourceText(section.result as SourceResult, markdown));
+      else if (name === "relations")
+        lines.push(relationsText(section.result as RelationResult, markdown));
       else {
         const result = section.result as VerificationResult;
         if (markdown && handoff)

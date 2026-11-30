@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.0
+
+- Add explicit --relations selection to check and run using the existing pure
+  relationship evaluator. Attention/invalid results block command launch.
+- Introduce combined-check v2 only when relationships are selected; preserve
+  default v1 report bytes and the existing v1 schema.
+- Cache selected relationship metadata, preserve independent section failures,
+  and evaluate all run gates at the fresh final clock before spawn.
+- Add published-0.13 output fixtures, shared schema loading, lifecycle/cache/
+  cancellation regressions and packed multi-platform consumer checks.
+
 ## 0.13.0
 
 - Add standalone requires/conflicts plans, reference-bound registries and reports.

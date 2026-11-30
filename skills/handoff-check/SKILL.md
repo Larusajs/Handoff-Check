@@ -11,19 +11,22 @@ with `--relations <registry>`. Unknown/stale endpoints need attention before
 activity; empty/no-applicable registries do not establish coverage. Only after
 reviewing declared edges, use `relations-record --relations <plan>` to create a
 new project-wide record, including inactive endpoints. Never infer edges from
-prose or refresh records to clear findings. Relationships do not gate check/run;
-see the packaged relationships guide for semantics and deliberate adoption.
+prose or refresh records to clear findings. Select --relations on check/run only
+when the user explicitly chooses that existing registry. Relationship attention or invalid input blocks run. Never discover
+relationship paths or capture records implicitly. See the packaged relationships guide.
 
 When explicitly asked to gate a command on maintenance, use existing `run` with
-the selected `--registry` and/or `--sources` before its `--` executable boundary.
+the selected `--registry`, `--sources` and/or `--relations` before its `--`
+executable boundary.
 Attention or invalid selected records block launch; do not refresh them to clear
 findings. Maintained run reevaluates at a final current clock after source I/O,
-but reads remain non-atomic and do not grant permission. With neither option,
+but reads remain non-atomic and do not grant permission. With no selected registry,
 run retains its existing verification-only policy. Do not infer registry paths.
 
 For an explicitly requested daily combined report, call the existing CLI's
 `check` command. Content-aware and nonempty verification are mandatory. Include
-`--registry` or `--sources` only when the user has selected those records; omitted
+`--registry`, `--sources` or `--relations` only when the user has selected those
+records; omitted
 sections are not requested, never passed. Inspect every selected section: invalid
 exit 2 takes precedence over attention exit 1. Never refresh inputs to clear a
 finding or treat the report as permission. Default `run` policy is unchanged.

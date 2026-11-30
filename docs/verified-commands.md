@@ -2,22 +2,24 @@
 
 ## Explicit maintenance before launch
 
-0.12 adds optional review and source gates to the same command:
+Select existing review, source and relationship registries explicitly:
 
 ```sh
-npx handoff-check@0.13.0 run --profile production --registry rules.review.json --sources sources.json -- node scripts/preflight-demo.js
+npx handoff-check@0.14.0 run --profile production --registry rules.review.json --sources sources.json --relations relationships.json -- node scripts/preflight-demo.js
 ```
 
-Both options are explicit and independent; select either or both. Omitted records
-are not read or discovered. With neither option, run retains its existing behavior
+All three options are explicit and independent; select any combination. Omitted records
+are not read or discovered. With no selected registry, run retains its existing behavior
 and diagnostics. Maintenance attention blocks with exit 1; invalid selected input
 blocks with exit 2, which takes precedence. No child starts on either outcome.
 
 Preparation caches metadata reads and parses each selected role once, then observes
 eligible current-reference source files once using existing bounds and safeguards.
 After all asynchronous preparation, a fresh current clock reevaluates verification,
-review and sources synchronously immediately before launch. Expiry, an empty active
+review, sources and relationships synchronously immediately before launch. Expiry, an empty active
 set or a review deadline crossed during source reads therefore blocks the child.
+An active requires endpoint whose target becomes inactive, or a conflict, also blocks
+launch. Empty/no-applicable registries and unknown/stale endpoints need attention.
 A clock rollback that makes an unobserved source eligible fails closed as invalid;
 there is no second read, implicit refresh or assumed unchanged result.
 
@@ -43,7 +45,7 @@ verifier as `verify`; the pure core and existing input formats are unchanged.
 With Node.js 22 or newer, use an existing reviewed project configuration:
 
 ```sh
-npx handoff-check@0.13.0 run --profile production -- node scripts/preflight-demo.js
+npx handoff-check@0.14.0 run --profile production -- node scripts/preflight-demo.js
 ```
 
 The profile is an example: select the intended configured profile, or use
@@ -125,7 +127,7 @@ failure diagnostics after launch do not reclassify it as a launch failure.
 In a disposable configured project with a reviewed active baseline:
 
 ```sh
-npx handoff-check@0.13.0 run --profile production -- node -e 'console.log("example command started")'
+npx handoff-check@0.14.0 run --profile production -- node -e 'console.log("example command started")'
 ```
 
 Edit a rule description in that disposable manifest without refreshing its saved

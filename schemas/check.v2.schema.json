@@ -1,0 +1,407 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Larusajs/Handoff-Check/schemas/check.v2.schema.json",
+  "title": "Handoff Check combined check v2 with explicit relationships",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "status",
+    "scope",
+    "asOf",
+    "activeConstraintCount",
+    "policy",
+    "checks",
+    "summary",
+    "notice"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "kind": {
+      "const": "combined-check"
+    },
+    "status": {
+      "enum": ["passed", "attention", "invalid"]
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])"
+    },
+    "asOf": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "profile": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])"
+    },
+    "projectId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])"
+    },
+    "activeConstraintCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requireContent", "requireActive"],
+      "properties": {
+        "requireContent": {
+          "const": true
+        },
+        "requireActive": {
+          "const": true
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verification", "review", "sources", "relations"],
+      "properties": {
+        "verification": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "result"],
+              "properties": {
+                "status": {
+                  "enum": ["passed", "attention"]
+                },
+                "result": {
+                  "$ref": "https://github.com/Larusajs/Handoff-Check/schemas/check.v1.schema.json#/$defs/verification"
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "status": {
+                        "const": "passed"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "then": {
+                    "properties": {
+                      "result": {
+                        "properties": {
+                          "status": {
+                            "const": "verified"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "else": {
+                    "properties": {
+                      "result": {
+                        "properties": {
+                          "status": {
+                            "const": "mismatch"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "error"],
+              "properties": {
+                "status": {
+                  "const": "invalid"
+                },
+                "error": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            }
+          ]
+        },
+        "review": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "result"],
+              "properties": {
+                "status": {
+                  "enum": ["passed", "attention"]
+                },
+                "result": {
+                  "$ref": "https://github.com/Larusajs/Handoff-Check/schemas/review-result.v1.schema.json"
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "status": {
+                        "const": "passed"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "then": {
+                    "properties": {
+                      "result": {
+                        "properties": {
+                          "status": {
+                            "const": "current"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "else": {
+                    "properties": {
+                      "result": {
+                        "properties": {
+                          "status": {
+                            "const": "attention"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "error"],
+              "properties": {
+                "status": {
+                  "const": "invalid"
+                },
+                "error": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status"],
+              "properties": {
+                "status": {
+                  "const": "not-requested"
+                }
+              }
+            }
+          ]
+        },
+        "sources": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "result"],
+              "properties": {
+                "status": {
+                  "enum": ["passed", "attention"]
+                },
+                "result": {
+                  "$ref": "https://github.com/Larusajs/Handoff-Check/schemas/source-result.v1.schema.json"
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "status": {
+                        "const": "passed"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "then": {
+                    "properties": {
+                      "result": {
+                        "properties": {
+                          "status": {
+                            "const": "unchanged"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "else": {
+                    "properties": {
+                      "result": {
+                        "properties": {
+                          "status": {
+                            "const": "attention"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "error"],
+              "properties": {
+                "status": {
+                  "const": "invalid"
+                },
+                "error": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status"],
+              "properties": {
+                "status": {
+                  "const": "not-requested"
+                }
+              }
+            }
+          ]
+        },
+        "relations": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "result"],
+              "properties": {
+                "status": {
+                  "enum": ["passed", "attention"]
+                },
+                "result": {
+                  "$ref": "https://github.com/Larusajs/Handoff-Check/schemas/relations-result.v1.schema.json"
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "status": {
+                        "const": "passed"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "then": {
+                    "properties": {
+                      "result": {
+                        "properties": {
+                          "status": {
+                            "const": "satisfied"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "else": {
+                    "properties": {
+                      "result": {
+                        "properties": {
+                          "status": {
+                            "const": "attention"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "error"],
+              "properties": {
+                "status": {
+                  "const": "invalid"
+                },
+                "error": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestedChecks",
+        "passedChecks",
+        "attentionChecks",
+        "invalidChecks",
+        "notRequestedChecks"
+      ],
+      "properties": {
+        "requestedChecks": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
+        },
+        "passedChecks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "attentionChecks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "invalidChecks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "notRequestedChecks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        }
+      }
+    },
+    "notice": {
+      "type": "string"
+    }
+  }
+}
