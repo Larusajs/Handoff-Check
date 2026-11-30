@@ -62,7 +62,10 @@ Combined check composes the existing pure engines with shared validated common
 inputs and one clock. Its CLI caches resolved metadata reads but validates every
 selected role independently. Optional failures remain report sections, while common
 input failures use normal CLI errors. No execution or input writes are added.
-See ADR 0011 for report and error boundaries.
+See ADR 0011 for result and error boundaries. Opt-in check reports add exact raw
+metadata identities through the same cached reads (including readable invalid
+roles), never by reopening files. Config reuses its existing same-read digest.
+A separate envelope retains the unchanged combined result; see ADR 0015.
 
 Maintained run explicitly selects optional registry/source gates. Shared preparation
 reads/parses metadata and observes eligible source paths once. Synchronous evaluation

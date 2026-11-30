@@ -3,8 +3,8 @@
 With an existing reviewed configuration and Node.js 22+, run:
 
 ```sh
-npx handoff-check@0.14.0 check --profile production
-npx handoff-check@0.14.0 check --profile production --registry rules.review.json --sources sources.json --format json
+npx handoff-check@0.15.0 check --profile production
+npx handoff-check@0.15.0 check --profile production --registry rules.review.json --sources sources.json --format json
 ```
 
 Choose an explicitly configured profile, or use --scope with optional
@@ -75,6 +75,55 @@ failed reads; each role is still parsed independently if paths coincide. Filesys
 aliases through symlinks/hard links are not deduplicated identities. Shared exact
 source paths use the source adapter's observation cache. Input reads and source
 observations are not atomic. There is no guaranteed timeout for stuck OS I/O.
+
+## Exact metadata identities with --report
+
+```sh
+npx handoff-check@0.15.0 check --profile production --report --format json
+npx handoff-check@0.15.0 check --profile production --relations relationships.json --report --format markdown
+```
+
+--report requires explicit JSON or Markdown format; text/default format is rejected
+before input I/O. JSON wraps the unchanged combined v1/v2 result in a separate
+[combined-check-report v1 envelope](../schemas/combined-report.v1.schema.json).
+The envelope contains schemaVersion, kind, packageVersion, inputs, result and notice.
+Markdown retains the normal combined report and appends reproducibility metadata.
+Without --report, JSON/text/Markdown remain byte-compatible with 0.14. Verification
+reports are unchanged; --git-context remains verify-only and run rejects --report.
+
+inputs always identifies config, manifest and handoff. review, sources and relations
+appear exactly when those roles were selected. Each identity records an absolute
+resolved pathname and one status:
+
+- read includes SHA256 of the exact raw Buffer consumed, even if JSON is empty,
+  malformed or fails role validation. Whitespace changes the digest.
+- unreadable has no digest and is allowed for handoff or selected optional roles.
+  Their nested section remains invalid; no empty-file hash is invented.
+- absent has no digest and is allowed only for a missing implicit default config.
+  A present implicit config is read. An explicit missing config is a common error.
+
+Manifest/config/context failures still produce stderr-only exit 2 with no envelope.
+Selected invalid roles produce a stdout envelope with exit 2, preserving independent
+results; attention remains exit 1 and passed remains exit 0. Passed/attention roles
+require read identities. A v2 nested result requires the relations identity, and v1
+prohibits it. The schema enforces these shapes and selection relationships; runtime
+enforces digest truth, context equality, arithmetic and result semantics.
+
+Add combined-report.v1 to the canonical schema registration sequence described
+above after check.v1, its standalone resources and check.v2. No old schema is changed.
+Metadata hashes come from the same resolved-path cache used for parsing, including
+failed reads. Identical paths share an identity while each role parses independently.
+Config reuses its existing same-read hash. No additional file read, realpath, stat,
+Git command or source observation is added; no-report identity collection is off.
+The sources identity identifies the registry, while file observations stay in the
+existing nested source result. Report rendering uses the prepared snapshot only.
+
+These identities identify consumed bytes; they do not retain files, reconstruct
+missing contents, guarantee replay or authenticate declarations. Reads remain
+non-atomic, and a later pass must use current inputs/time. Paths, hashes and retained
+nested content may be sensitive. Review before sharing. Output is stdout only;
+never redirect a report onto input files because the shell can truncate them before
+the CLI starts. No automatic report files, redaction or signed attestations are added.
 
 ## Limits and privacy
 

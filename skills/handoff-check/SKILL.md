@@ -31,6 +31,14 @@ sections are not requested, never passed. Inspect every selected section: invali
 exit 2 takes precedence over attention exit 1. Never refresh inputs to clear a
 finding or treat the report as permission. Default `run` policy is unchanged.
 
+For an explicitly requested reproducibility record, use check --report with
+--format json or markdown. Inspect the unchanged nested result and every selected
+section. Read identities hash exact consumed bytes, including readable invalid
+metadata; unreadable roles and absent implicit config have no digest. Paths and
+hashes may be sensitive. This record does not retain files, authenticate inputs or
+guarantee replay. Do not add Git context, write reports onto inputs, or pass
+--report before run's separator.
+
 Use the existing `handoff-check` CLI; do not implement a second verifier or infer
 constraint IDs from a free-text task summary.
 

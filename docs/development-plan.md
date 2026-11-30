@@ -15,7 +15,15 @@ selection and a final clock do not establish behavioral compliance or authorizat
 [ADR 0013](decisions/0013-explicit-rule-relationships.md). The maintainer selected
 this roadmap hypothesis without claiming observed pilot demand or enforcement.
 
-Status: implementation milestones through 0.13 are implemented; human pilot evidence
+0.14 implements [opt-in relationship gates](relationships.md), recorded in
+[ADR 0014](decisions/0014-opt-in-relationship-gates.md), preserving default combined
+reports and command policies.
+
+0.15 implements [combined-check reproducibility reports](combined-check.md), recorded
+in [ADR 0015](decisions/0015-combined-check-reproducibility-reports.md). Exact-byte
+identities do not authenticate inputs or retain missing contents for replay.
+
+Status: implementation milestones through 0.15 are implemented; human pilot evidence
 and later milestones remain proposed.
 Research reviewed: 2026-11-24. Version labels below are targets, not release promises.
 
