@@ -93,6 +93,24 @@ jobs:
           node -e 'const r=require("./gate-all.json");if(r.schemaVersion!==2||r.status!=="passed"||r.summary.passedChecks!==4||r.summary.requestedChecks!==4||r.summary.notRequestedChecks!==0)process.exit(1)'
           npx --yes --offline --package="$PACKAGE" handoff-check run --constraints gate-manifest.json --handoff gate-handoff.json --scope staging --relations gate-registry.json -- node -e 'process.stdout.write(JSON.stringify(process.argv.slice(1)))' -- '--relations' 'two words' > gate-argv.json 2> gate-pass.err
           node -e 'const fs=require("node:fs"),r=require("./gate-argv.json");if(JSON.stringify(r)!==JSON.stringify(["--relations","two words"])||!fs.readFileSync("gate-pass.err","utf8").includes("relations: PASSED"))process.exit(1);const g=require("./gate-registry.json");g.relations[0].kind="conflicts";fs.writeFileSync("gate-conflict.json",JSON.stringify(g));fs.writeFileSync("gate-invalid.json","{}")'
+          npx --yes --offline --package="$PACKAGE" handoff-check check --constraints gate-manifest.json --handoff gate-handoff.json --scope staging --as-of 2027-01-01T00:00:00Z --format json > report-plain-v1.json
+          npx --yes --offline --package="$PACKAGE" handoff-check check --constraints gate-manifest.json --handoff gate-handoff.json --scope staging --report --as-of 2027-01-01T00:00:00Z --format json > report-v1.json
+          npx --yes --offline --package="$PACKAGE" handoff-check check --constraints gate-manifest.json --handoff gate-handoff.json --scope staging --registry gate-review.json --sources gate-sources.json --relations gate-registry.json --report --as-of 2027-01-01T00:00:00Z --format json > report-v2.json
+          npx --yes --offline --package="$PACKAGE" handoff-check check --constraints gate-manifest.json --handoff gate-handoff.json --scope staging --report --as-of 2027-01-01T00:00:00Z --format markdown > report.md
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto"),a=require("./report-v1.json"),b=require("./report-v2.json");if(a.kind!=="combined-check-report"||a.schemaVersion!==1||JSON.stringify(a.result)!==JSON.stringify(require("./report-plain-v1.json"))||b.result.schemaVersion!==2||b.result.summary.passedChecks!==4||!b.inputs.relations||!fs.readFileSync("report.md","utf8").includes("## Reproducibility metadata"))process.exit(1);for(const r of [a,b])for(const v of Object.values(r.inputs))if(v.status!=="read"||v.sha256!=="sha256:"+crypto.createHash("sha256").update(fs.readFileSync(v.path)).digest("hex"))process.exit(1);fs.writeFileSync("report-input-before.json",fs.readFileSync("gate-registry.json"))'
+          if npx --yes --offline --package="$PACKAGE" handoff-check check --constraints gate-manifest.json --handoff gate-handoff.json --scope staging --relations gate-invalid.json --report --as-of 2027-01-01T00:00:00Z --format json > report-invalid.json; then
+            exit 1
+          else
+            REPORT_EXIT=$?
+            test "$REPORT_EXIT" -eq 2
+          fi
+          if npx --yes --offline --package="$PACKAGE" handoff-check check --constraints gate-manifest.json --handoff gate-handoff.json --scope staging --relations missing-report.json --report --as-of 2027-01-01T00:00:00Z --format json > report-unreadable.json; then
+            exit 1
+          else
+            REPORT_EXIT=$?
+            test "$REPORT_EXIT" -eq 2
+          fi
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto"),r=require("./report-invalid.json"),u=require("./report-unreadable.json");if(r.result.checks.verification.status!=="passed"||r.result.checks.relations.status!=="invalid"||r.inputs.relations.status!=="read"||r.inputs.relations.sha256!=="sha256:"+crypto.createHash("sha256").update(fs.readFileSync("gate-invalid.json")).digest("hex")||u.inputs.relations.status!=="unreadable"||Object.hasOwn(u.inputs.relations,"sha256")||!fs.readFileSync("gate-registry.json").equals(fs.readFileSync("report-input-before.json")))process.exit(1)'
           if npx --yes --offline --package="$PACKAGE" handoff-check run --constraints gate-manifest.json --handoff gate-handoff.json --scope staging --relations gate-conflict.json -- node -e 'require("node:fs").writeFileSync("GATE-MUST-NOT-START","bad")' > gate-blocked.out 2> gate-blocked.err; then
             exit 1
           else
