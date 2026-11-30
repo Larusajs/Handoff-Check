@@ -352,7 +352,6 @@ test("CLI separates common errors from section invalid reports and rejects polic
       ["--output", "x"],
       ["--require-active"],
       ["--require-content"],
-      ["--report"],
       ["--bindings", "x"],
       ["--", "node"],
       ["--scope", "staging"],

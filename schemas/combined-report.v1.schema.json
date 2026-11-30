@@ -1,0 +1,413 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Larusajs/Handoff-Check/schemas/combined-report.v1.schema.json",
+  "title": "Combined check reproducibility report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "packageVersion",
+    "inputs",
+    "result",
+    "notice"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "combined-check-report"
+    },
+    "packageVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["config", "manifest", "handoff"],
+      "properties": {
+        "config": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/read"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path", "status"],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "const": "absent"
+                }
+              }
+            }
+          ]
+        },
+        "manifest": {
+          "$ref": "#/$defs/read"
+        },
+        "handoff": {
+          "$ref": "#/$defs/metadata"
+        },
+        "review": {
+          "$ref": "#/$defs/metadata"
+        },
+        "sources": {
+          "$ref": "#/$defs/metadata"
+        },
+        "relations": {
+          "$ref": "#/$defs/metadata"
+        }
+      }
+    },
+    "result": {
+      "oneOf": [
+        {
+          "$ref": "https://github.com/Larusajs/Handoff-Check/schemas/check.v1.schema.json"
+        },
+        {
+          "$ref": "https://github.com/Larusajs/Handoff-Check/schemas/check.v2.schema.json"
+        }
+      ]
+    },
+    "notice": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "status", "sha256"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "const": "read"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "minLength": 71,
+          "maxLength": 71
+        }
+      }
+    },
+    "metadata": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/read"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "status"],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "const": "unreadable"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "properties": {
+              "schemaVersion": {
+                "const": 2
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "required": ["relations"],
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "else": {
+        "properties": {
+          "inputs": {
+            "not": {
+              "required": ["relations"],
+              "type": "object"
+            }
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "review": {
+                    "properties": {
+                      "status": {
+                        "const": "not-requested"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "not": {
+              "required": ["review"],
+              "type": "object"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "else": {
+        "properties": {
+          "inputs": {
+            "required": ["review"],
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "sources": {
+                    "properties": {
+                      "status": {
+                        "const": "not-requested"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "not": {
+              "required": ["sources"],
+              "type": "object"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "else": {
+        "properties": {
+          "inputs": {
+            "required": ["sources"],
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "properties": {
+              "checks": {
+                "required": ["verification"],
+                "properties": {
+                  "verification": {
+                    "properties": {
+                      "status": {
+                        "enum": ["passed", "attention"]
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "required": ["handoff"],
+            "properties": {
+              "handoff": {
+                "$ref": "#/$defs/read"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "properties": {
+              "checks": {
+                "required": ["review"],
+                "properties": {
+                  "review": {
+                    "properties": {
+                      "status": {
+                        "enum": ["passed", "attention"]
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "required": ["review"],
+            "properties": {
+              "review": {
+                "$ref": "#/$defs/read"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "properties": {
+              "checks": {
+                "required": ["sources"],
+                "properties": {
+                  "sources": {
+                    "properties": {
+                      "status": {
+                        "enum": ["passed", "attention"]
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "required": ["sources"],
+            "properties": {
+              "sources": {
+                "$ref": "#/$defs/read"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "properties": {
+              "checks": {
+                "required": ["relations"],
+                "properties": {
+                  "relations": {
+                    "properties": {
+                      "status": {
+                        "enum": ["passed", "attention"]
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "required": ["relations"],
+            "properties": {
+              "relations": {
+                "$ref": "#/$defs/read"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ]
+}
