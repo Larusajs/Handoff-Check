@@ -4,7 +4,6 @@ import {
   mkdir,
   mkdtemp,
   readFile,
-  realpath,
   rm,
   unlink,
   writeFile,
@@ -84,13 +83,25 @@ test("plain v1/v2 outputs match 24 actual published 0.14 fixtures and old schema
         code: c.code,
       });
     // Package version and temporary absolute root naturally differ by release.
-    const root = await realpath(cwd);
+    // Node can retain a Windows 8.3 cwd alias while Bun's realpath expands it.
+    const node = Bun.spawnSync(["node", "-p", "process.cwd()"], { cwd });
+    expect(node.exitCode).toBe(0);
+    const root = node.stdout.toString().trim();
     for (const c of published.verifyCases) {
-      const expected = c.out
-        .replaceAll(published.verifyRoot, root)
-        .replaceAll(markdownText(published.verifyRoot), markdownText(root))
+      let expected = c.out
         .replaceAll("0.14.0", metadata.version)
         .replaceAll(markdownText("0.14.0"), markdownText(metadata.version));
+      for (const filename of [
+        "constraints.json",
+        "handoff.json",
+        ".handoff-check.json",
+      ]) {
+        const previous = `${published.verifyRoot}/${filename}`;
+        const current = join(root, filename);
+        expected = expected
+          .replaceAll(JSON.stringify(previous), JSON.stringify(current))
+          .replaceAll(markdownText(previous), markdownText(current));
+      }
       expect(await invoke(cwd, c.args)).toEqual({
         out: expected,
         err: c.err,
