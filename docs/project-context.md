@@ -56,10 +56,10 @@ Author `.handoff-check.json` as config v2:
 ```
 
 ```sh
-npx handoff-check@0.14.0 explain --profile stage
-npx handoff-check@0.14.0 snapshot --profile stage --task "Review staging work" --output handoffs/staging.reviewed.json
-npx handoff-check@0.14.0 verify --profile stage --require-content
-npx handoff-check@0.14.0 doctor --profile stage
+npx handoff-check@0.15.0 explain --profile stage
+npx handoff-check@0.15.0 snapshot --profile stage --task "Review staging work" --output handoffs/staging.reviewed.json
+npx handoff-check@0.15.0 verify --profile stage --require-content
+npx handoff-check@0.15.0 doctor --profile stage
 ```
 
 These assume you deliberately adopted a baseline at the configured handoff path;
@@ -83,11 +83,11 @@ bindings produce NOT VERIFIED context; hook transport success is not a pass.
 ## Record exactly what was checked
 
 ```sh
-npx handoff-check@0.14.0 verify --profile stage --require-content --report --format json
-npx handoff-check@0.14.0 verify --profile stage --require-content --report --git-context --format markdown
+npx handoff-check@0.15.0 verify --profile stage --require-content --report --format json
+npx handoff-check@0.15.0 verify --profile stage --require-content --report --git-context --format markdown
 ```
 
---report is optional and verify-only. It adds package version, requested policies,
+For verify, --report is optional. It adds package version, requested policies,
 selected profile/project and exact input/config byte digests around the existing
 result. --git-context separately requests invocation-worktree/commit/branch data;
 detached branches are null. Git is not consulted otherwise. Unborn/nonrepo/missing
@@ -104,6 +104,10 @@ never a manifest/handoff/config path.
 Review path, branch and project disclosures before sharing a report. This is not
 an authenticated attestation or proof of agent compliance. Git metadata and the
 separate input reads are not atomic; re-run verification before acting.
+
+Check offers a separate [combined report envelope](combined-check.md) with explicit
+read/unreadable/absent identities and no Git context. The verification envelope
+described here retains its existing shape, including null absent config.
 
 ## Reproducible repository example
 

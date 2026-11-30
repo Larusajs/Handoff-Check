@@ -64,7 +64,7 @@ Options:
   --scope <scope>       Selected scope, including global constraints
   --config <path>       Project config (default: cwd/.handoff-check.json)
   --profile <name>      Explicit config v2 profile; no scope/input overrides
-  --report              verify: exact input/config metadata (json/markdown only)
+  --report              verify/check: exact metadata identities (json/markdown only)
   --git-context         verify --report: collect read-only Git context explicitly
   --as-of <UTC time>    Fixed evaluation time (default: current time)
   --require-content    verify: require a v2/v3/v4 content-aware handoff
@@ -215,6 +215,7 @@ async function main(): Promise<number> {
         "registry",
         "sources",
         "relations",
+        "report",
       ];
       for (const key of Object.keys(values))
         if (!allowed.includes(key))
@@ -358,7 +359,9 @@ async function main(): Promise<number> {
       (values.report !== undefined || values["git-context"] !== undefined) &&
       command !== "verify"
     )
-      throw new InputError("--report and --git-context are verify-only");
+      throw new InputError(
+        "--report is supported by verify and check; --git-context is verify-only",
+      );
     if (values["git-context"] && !values.report)
       throw new InputError("--git-context requires --report");
     if (values.report && format === "text")

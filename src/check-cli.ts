@@ -6,7 +6,13 @@ import {
   combineRelationChecks,
   type Section,
 } from "./check.js";
-import { loadConfig, readBytes, selectProfile } from "./config.js";
+import {
+  type CombinedReportInputs,
+  combinedReport,
+  combinedReportMarkdown,
+  type MetadataIdentity,
+} from "./check-report.js";
+import { digest, loadConfig, readBytes, selectProfile } from "./config.js";
 import type { Handoff, Manifest } from "./contracts.js";
 import {
   evaluateRelations,
@@ -45,6 +51,7 @@ export interface CheckOptions {
   registry?: string;
   sources?: string;
   relations?: string;
+  report?: boolean;
   "as-of"?: string;
   format: string;
 }
@@ -60,6 +67,7 @@ export interface PreparedCheck {
   sources?: Parsed<SourceRegistry>;
   relations?: Parsed<RelationRegistry>;
   observations: ReadonlyMap<string, SourceObservation>;
+  inputs?: CombinedReportInputs;
 }
 export const checkDependencies = {
   read: (path: string) => readBytes(path, true),
@@ -87,6 +95,12 @@ export async function prepareCheck(
   dependencies = checkDependencies,
 ): Promise<PreparedCheck> {
   if (
+    options.report &&
+    options.format !== "json" &&
+    options.format !== "markdown"
+  )
+    throw new InputError("--report requires --format json or markdown");
+  if (
     options.profile !== undefined &&
     [options.scope, options.constraints, options.handoff].some(
       (v) => v !== undefined,
@@ -106,11 +120,31 @@ export async function prepareCheck(
     if (options[key] !== undefined && !options[key].trim())
       throw new InputError(`--${key}: expected a non-empty path`);
   const cache = new Map<string, Promise<Buffer>>();
+  const identities = options.report
+    ? new Map<string, MetadataIdentity>()
+    : undefined;
+  const configPath = resolve(cwd, options.config ?? ".handoff-check.json");
   const read = (path: string) => {
     const key = resolve(path);
     let entry = cache.get(key);
     if (!entry) {
-      entry = Promise.resolve().then(() => dependencies.read(key));
+      entry = Promise.resolve().then(async () => {
+        try {
+          const bytes = await dependencies.read(key);
+          // loadConfig supplies its digest from this exact cached Buffer before
+          // another metadata role can consume the config pathname.
+          if (identities && key !== configPath)
+            identities.set(key, {
+              path: key,
+              status: "read",
+              sha256: digest(bytes),
+            });
+          return bytes;
+        } catch (error) {
+          identities?.set(key, { path: key, status: "unreadable" });
+          throw error;
+        }
+      });
       cache.set(key, entry);
     }
     return entry;
@@ -140,32 +174,31 @@ export async function prepareCheck(
     }
   };
   const loaded = await loadConfig(cwd, options.config, true, read);
+  if (identities && loaded.source)
+    identities.set(configPath, { ...loaded.source, status: "read" });
   const config = selectProfile(loaded.config, options.profile);
   const scope = identifier(
     options.scope ?? config.scope,
     "--scope (or config.scope)",
   );
-  const manifest = parseManifest(
-    await json(
-      options.constraints === undefined
-        ? resolve(loaded.directory, config.constraints ?? "constraints.json")
-        : resolve(cwd, options.constraints),
-    ),
-  );
+  const manifestPath =
+    options.constraints === undefined
+      ? resolve(loaded.directory, config.constraints ?? "constraints.json")
+      : resolve(cwd, options.constraints);
+  const manifest = parseManifest(await json(manifestPath));
   const projectId = checkProject(manifest, undefined, config.projectId);
-  const handoff = await role(
+  const handoffPath =
     options.handoff === undefined
       ? resolve(loaded.directory, config.handoff ?? "handoff.json")
-      : resolve(cwd, options.handoff),
-    (input) => {
-      const value = parseHandoff(input);
-      if (value.schemaVersion === 1)
-        throw new InputError(
-          "check requires a content-aware v2/v3/v4 handoff; review and capture a baseline explicitly",
-        );
-      return value;
-    },
-  );
+      : resolve(cwd, options.handoff);
+  const handoff = await role(handoffPath, (input) => {
+    const value = parseHandoff(input);
+    if (value.schemaVersion === 1)
+      throw new InputError(
+        "check requires a content-aware v2/v3/v4 handoff; review and capture a baseline explicitly",
+      );
+    return value;
+  });
   const review =
     options.registry === undefined
       ? undefined
@@ -195,12 +228,42 @@ export async function prepareCheck(
       sources = { error: diagnostic(error) };
     }
   }
+  const identity = (path: string): MetadataIdentity => {
+    const value = identities?.get(resolve(path));
+    if (!value) throw new Error("Missing prepared metadata identity");
+    return value;
+  };
+  const readIdentity = (path: string) => {
+    const value = identity(path);
+    if (value.status !== "read")
+      throw new Error("Expected readable common input");
+    return value;
+  };
+  const inputs: CombinedReportInputs | undefined = identities
+    ? {
+        config: loaded.source
+          ? readIdentity(configPath)
+          : { path: configPath, status: "absent" },
+        manifest: readIdentity(manifestPath),
+        handoff: identity(handoffPath),
+        ...(options.registry === undefined
+          ? {}
+          : { review: identity(resolve(cwd, options.registry)) }),
+        ...(options.sources === undefined
+          ? {}
+          : { sources: identity(resolve(cwd, options.sources)) }),
+        ...(options.relations === undefined
+          ? {}
+          : { relations: identity(resolve(cwd, options.relations)) }),
+      }
+    : undefined;
   return {
     manifest,
     scope,
     selectionTime,
     handoff,
     observations,
+    ...(inputs === undefined ? {} : { inputs }),
     ...(review === undefined ? {} : { review }),
     ...(sources === undefined ? {} : { sources }),
     ...(relations === undefined ? {} : { relations }),
@@ -292,10 +355,15 @@ export async function combinedCheck(
   cwd: string,
   options: CheckOptions,
   dependencies = checkDependencies,
-): Promise<{ report: CombinedCheck; handoff?: Handoff }> {
+): Promise<{
+  report: CombinedCheck;
+  handoff?: Handoff;
+  inputs?: CombinedReportInputs;
+}> {
   const prepared = await prepareCheck(cwd, options, dependencies);
   return {
     report: evaluatePrepared(prepared, prepared.selectionTime),
+    ...(prepared.inputs === undefined ? {} : { inputs: prepared.inputs }),
     ...("value" in prepared.handoff ? { handoff: prepared.handoff.value } : {}),
   };
 }
@@ -303,11 +371,14 @@ export async function checkCommand(
   cwd: string,
   options: CheckOptions,
 ): Promise<number> {
-  const { report, handoff } = await combinedCheck(cwd, options);
+  const { report, handoff, inputs } = await combinedCheck(cwd, options);
+  const envelope =
+    inputs === undefined ? undefined : combinedReport(report, inputs);
   process.stdout.write(
     options.format === "json"
-      ? `${JSON.stringify(report, null, 2)}\n`
-      : combinedText(report, options.format === "markdown", handoff),
+      ? `${JSON.stringify(envelope ?? report, null, 2)}\n`
+      : combinedText(report, options.format === "markdown", handoff) +
+          (envelope ? combinedReportMarkdown(envelope) : ""),
   );
   return report.status === "invalid"
     ? 2

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.15.0
+
+- Add check --report with JSON/Markdown reproducibility metadata, retaining the
+  unchanged combined v1/v2 result and plain command outputs.
+- Identify exact cached metadata bytes with raw SHA256; distinguish readable
+  malformed inputs, unreadable selected roles and absent implicit config.
+- Add strict envelope schemas, actual published-0.14 output/schema compatibility
+  fixtures, cache/mutation/error regressions and packed consumer checks.
+- Reports remain local, non-atomic records; they do not retain input files,
+  authenticate declarations or authorize actions.
+
 ## 0.14.0
 
 - Add explicit --relations selection to check and run using the existing pure
