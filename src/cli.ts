@@ -34,13 +34,13 @@ const help = `Handoff Check
 Usage: handoff-check verify --scope <scope> [options]
        handoff-check relations --relations <registry> [options]
        handoff-check relations-record --relations <plan> [--output <new-file>] [options]
-       handoff-check check [--profile <name>] [--registry <review-file>] [--sources <source-registry>] [options]
+       handoff-check check [--profile <name>] [--registry <review-file>] [--sources <source-registry>] [--relations <registry>] [options]
        handoff-check source-check --sources <source-registry> [options]
        handoff-check source-record --bindings <binding-plan> [--output <new-file>] [options]
        handoff-check review --registry <review-file> [--profile <name>] [--format text|json|markdown]
        handoff-check review-record --owner <owner> --review-by <UTC time> [--output <new-file>] [options]
        handoff-check run [--profile <name> | --scope <scope>] [--config <path>] -- <executable> [args...]
-         [--registry <review-file>] [--sources <source-registry>] before -- opts into maintenance
+         [--registry <review-file>] [--sources <source-registry>] [--relations <registry>] before -- opts into maintenance
        handoff-check diff --before <snapshot> --after <snapshot> [--format text|json|markdown]
        handoff-check setup [--dry-run]
        handoff-check init --scope <scope> [--agent both] [--dry-run] [--ci]
@@ -51,7 +51,7 @@ Usage: handoff-check verify --scope <scope> [options]
        handoff-check hook --host claude --config <absolute-path> [--require-active]
 
 Options:
-  --relations <path>    relations/relations-record: explicit registry/plan, cwd relative
+  --relations <path>    check/run/relations: registry; relations-record: plan, cwd relative
   --sources <path>      source-check/check/run: explicit local-source registry (cwd relative)
   --bindings <path>     source-record: explicit rule/path binding plan (cwd relative)
   --registry <path>     review/check/run: explicit review registry (resolved from cwd)
@@ -191,9 +191,13 @@ async function main(): Promise<number> {
           throw new InputError(`--${key} is not supported by ${command}`);
       return await relationsCommand(cwd, command, values);
     }
-    if (values.relations !== undefined)
+    if (
+      values.relations !== undefined &&
+      command !== "check" &&
+      command !== "run"
+    )
       throw new InputError(
-        "--relations is only supported by relations and relations-record",
+        "--relations is only supported by check, run, relations and relations-record",
       );
     if (command === "check") {
       if (rawArgs.includes("--"))
@@ -210,6 +214,7 @@ async function main(): Promise<number> {
         "format",
         "registry",
         "sources",
+        "relations",
       ];
       for (const key of Object.keys(values))
         if (!allowed.includes(key))
@@ -278,6 +283,7 @@ async function main(): Promise<number> {
         "handoff",
         "registry",
         "sources",
+        "relations",
       ];
       for (const key of Object.keys(values)) {
         if (

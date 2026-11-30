@@ -3,10 +3,16 @@ import {
   type CombinedCheck,
   combineChecks,
   combinedText,
+  combineRelationChecks,
   type Section,
 } from "./check.js";
 import { loadConfig, readBytes, selectProfile } from "./config.js";
 import type { Handoff, Manifest } from "./contracts.js";
+import {
+  evaluateRelations,
+  parseRelationRegistry,
+  type RelationRegistry,
+} from "./relations.js";
 import { terminalText } from "./render.js";
 import {
   parseReviewRegistry,
@@ -38,6 +44,7 @@ export interface CheckOptions {
   handoff?: string;
   registry?: string;
   sources?: string;
+  relations?: string;
   "as-of"?: string;
   format: string;
 }
@@ -51,6 +58,7 @@ export interface PreparedCheck {
   handoff: Parsed<Handoff>;
   review?: Parsed<ReviewRegistry>;
   sources?: Parsed<SourceRegistry>;
+  relations?: Parsed<RelationRegistry>;
   observations: ReadonlyMap<string, SourceObservation>;
 }
 export const checkDependencies = {
@@ -93,6 +101,7 @@ export async function prepareCheck(
     "handoff",
     "registry",
     "sources",
+    "relations",
   ] as const)
     if (options[key] !== undefined && !options[key].trim())
       throw new InputError(`--${key}: expected a non-empty path`);
@@ -165,6 +174,10 @@ export async function prepareCheck(
     options.sources === undefined
       ? undefined
       : await role(resolve(cwd, options.sources), parseSourceRegistry);
+  const relations =
+    options.relations === undefined
+      ? undefined
+      : await role(resolve(cwd, options.relations), parseRelationRegistry);
   const selectionTime = new Date(
     timestamp(options["as-of"] ?? dependencies.clock(), "--as-of"),
   ).toISOString();
@@ -190,6 +203,7 @@ export async function prepareCheck(
     observations,
     ...(review === undefined ? {} : { review }),
     ...(sources === undefined ? {} : { sources }),
+    ...(relations === undefined ? {} : { relations }),
     ...(projectId === undefined ? {} : { projectId }),
     ...(options.profile === undefined ? {} : { profile: options.profile }),
   };
@@ -249,7 +263,7 @@ export function evaluatePrepared(
             ),
           (r) => r.status === "unchanged",
         );
-  return combineChecks(
+  const base = combineChecks(
     {
       scope,
       asOf: time,
@@ -263,6 +277,16 @@ export function evaluatePrepared(
     },
     { verification, review, sources },
   );
+  return prepared.relations === undefined
+    ? base
+    : combineRelationChecks(
+        base,
+        selected(
+          prepared.relations,
+          (registry) => evaluateRelations(manifest, registry, scope, time),
+          (result) => result.status === "satisfied",
+        ),
+      );
 }
 export async function combinedCheck(
   cwd: string,

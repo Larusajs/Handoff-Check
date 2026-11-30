@@ -1,0 +1,206 @@
+{
+  "provenance": "Captured from the actual published handoff-check 0.13.0 artifact, SHA256 16bca1a2b359b6629083c72b76110040341d1d555a047593212f5ae69096416e; synthetic inputs only.",
+  "inputs": {
+    ".handoff-check.json": "{\"schemaVersion\":2,\"projectId\":\"compat\",\"profiles\":{\"stage\":{\"scope\":\"staging\"}}}",
+    "constraints.json": "{\"schemaVersion\":3,\"projectId\":\"compat\",\"constraints\":[{\"id\":\"A\",\"scope\":\"global\",\"description\":\"Review work\",\"source\":\"synthetic:A\",\"revision\":1},{\"id\":\"B\",\"scope\":\"staging\",\"description\":\"Keep staging review\",\"source\":\"synthetic:B\",\"revision\":1}]}",
+    "handoff.json": "{\"task\":\"Resume work\",\"scope\":\"staging\",\"capturedAt\":\"2026-11-30T08:00:00.000Z\",\"schemaVersion\":4,\"projectId\":\"compat\",\"contentMode\":\"retained\",\"activeConstraints\":[{\"id\":\"A\",\"revision\":1,\"contentHash\":\"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\",\"content\":{\"id\":\"A\",\"scope\":\"global\",\"description\":\"Review work\",\"source\":\"synthetic:A\",\"revision\":1}},{\"id\":\"B\",\"revision\":1,\"contentHash\":\"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\",\"content\":{\"id\":\"B\",\"scope\":\"staging\",\"description\":\"Keep staging review\",\"source\":\"synthetic:B\",\"revision\":1}}]}",
+    "review.json": "{\"schemaVersion\":1,\"projectId\":\"compat\",\"rules\":[{\"id\":\"A\",\"revision\":1,\"contentHash\":\"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\",\"owner\":\"team\",\"reviewedAt\":\"2026-11-30T08:00:00.000Z\",\"reviewBy\":\"9999-12-31T23:59:59.000Z\"},{\"id\":\"B\",\"revision\":1,\"contentHash\":\"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\",\"owner\":\"team\",\"reviewedAt\":\"2026-11-30T08:00:00.000Z\",\"reviewBy\":\"9999-12-31T23:59:59.000Z\"}]}",
+    "sources.json": "{\"schemaVersion\":1,\"projectId\":\"compat\",\"capturedAt\":\"2026-11-30T08:00:00.000Z\",\"sources\":[{\"id\":\"A\",\"revision\":1,\"contentHash\":\"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\",\"path\":\"policy.txt\",\"fileHash\":\"sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\"},{\"id\":\"B\",\"revision\":1,\"contentHash\":\"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\",\"path\":\"policy.txt\",\"fileHash\":\"sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\"}]}",
+    "policy.txt": "hi"
+  },
+  "cases": [
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--format",
+        "json"
+      ],
+      "out": "{\n  \"schemaVersion\": 1,\n  \"kind\": \"combined-check\",\n  \"status\": \"passed\",\n  \"scope\": \"staging\",\n  \"asOf\": \"2026-11-30T08:00:00.000Z\",\n  \"activeConstraintCount\": 2,\n  \"profile\": \"stage\",\n  \"projectId\": \"compat\",\n  \"policy\": {\n    \"requireContent\": true,\n    \"requireActive\": true\n  },\n  \"checks\": {\n    \"verification\": {\n      \"status\": \"passed\",\n      \"result\": {\n        \"schemaVersion\": 4,\n        \"projectId\": \"compat\",\n        \"tracking\": \"content\",\n        \"activeConstraintCount\": 2,\n        \"status\": \"verified\",\n        \"scope\": \"staging\",\n        \"asOf\": \"2026-11-30T08:00:00.000Z\",\n        \"expectedConstraints\": [\n          \"A\",\n          \"B\"\n        ],\n        \"reportedConstraints\": [\n          \"A\",\n          \"B\"\n        ],\n        \"findings\": []\n      }\n    },\n    \"review\": {\n      \"status\": \"not-requested\"\n    },\n    \"sources\": {\n      \"status\": \"not-requested\"\n    }\n  },\n  \"summary\": {\n    \"requestedChecks\": 1,\n    \"passedChecks\": 1,\n    \"attentionChecks\": 0,\n    \"invalidChecks\": 0,\n    \"notRequestedChecks\": 2\n  },\n  \"notice\": \"Local checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\"\n}\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--format",
+        "text"
+      ],
+      "out": "COMBINED CHECK\nPASSED | scope staging | as of 2026-11-30T08:00:00.000Z | 2 active constraints\n1 requested | 1 passed | 0 attention | 0 invalid | 2 not requested\nverification: PASSED\nVERIFIED | 2 active constraints\nreview: NOT-REQUESTED\nsources: NOT-REQUESTED\nLocal checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--format",
+        "markdown"
+      ],
+      "out": "# Handoff Check combined check\n\nPASSED | scope staging | as of 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | 2 active constraints\n\n1 requested | 1 passed | 0 attention | 0 invalid | 2 not requested\n\n## verification: PASSED\n\n# Handoff Check verification\n\n- Result: PASS\n- Scope: staging\n- Project: compat\n- Evaluated at: 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z\n- Active constraints checked: 2\n- Tracking: Content hashes with retained old content\n- Require content-aware handoff: true\n- Require active constraints: true\n\n## Findings\n\nNo findings.\n\nA pass checks declared constraints, not agent behavior or action authorization.\n\n\n## review: NOT-REQUESTED\n\n## sources: NOT-REQUESTED\n\nLocal checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--registry",
+        "review.json",
+        "--format",
+        "json"
+      ],
+      "out": "{\n  \"schemaVersion\": 1,\n  \"kind\": \"combined-check\",\n  \"status\": \"passed\",\n  \"scope\": \"staging\",\n  \"asOf\": \"2026-11-30T08:00:00.000Z\",\n  \"activeConstraintCount\": 2,\n  \"profile\": \"stage\",\n  \"projectId\": \"compat\",\n  \"policy\": {\n    \"requireContent\": true,\n    \"requireActive\": true\n  },\n  \"checks\": {\n    \"verification\": {\n      \"status\": \"passed\",\n      \"result\": {\n        \"schemaVersion\": 4,\n        \"projectId\": \"compat\",\n        \"tracking\": \"content\",\n        \"activeConstraintCount\": 2,\n        \"status\": \"verified\",\n        \"scope\": \"staging\",\n        \"asOf\": \"2026-11-30T08:00:00.000Z\",\n        \"expectedConstraints\": [\n          \"A\",\n          \"B\"\n        ],\n        \"reportedConstraints\": [\n          \"A\",\n          \"B\"\n        ],\n        \"findings\": []\n      }\n    },\n    \"review\": {\n      \"status\": \"passed\",\n      \"result\": {\n        \"schemaVersion\": 1,\n        \"kind\": \"rule-review\",\n        \"status\": \"current\",\n        \"projectId\": \"compat\",\n        \"scope\": \"staging\",\n        \"asOf\": \"2026-11-30T08:00:00.000Z\",\n        \"activeConstraintCount\": 2,\n        \"currentReviewCount\": 2,\n        \"registryEntryCount\": 2,\n        \"ignoredEntryCount\": 0,\n        \"rules\": [\n          {\n            \"id\": \"A\",\n            \"status\": \"CURRENT\",\n            \"expected\": {\n              \"id\": \"A\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\"\n            },\n            \"recorded\": {\n              \"id\": \"A\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\"\n            },\n            \"owner\": \"team\",\n            \"reviewedAt\": \"2026-11-30T08:00:00.000Z\",\n            \"reviewBy\": \"9999-12-31T23:59:59.000Z\"\n          },\n          {\n            \"id\": \"B\",\n            \"status\": \"CURRENT\",\n            \"expected\": {\n              \"id\": \"B\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\"\n            },\n            \"recorded\": {\n              \"id\": \"B\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\"\n            },\n            \"owner\": \"team\",\n            \"reviewedAt\": \"2026-11-30T08:00:00.000Z\",\n            \"reviewBy\": \"9999-12-31T23:59:59.000Z\"\n          }\n        ],\n        \"findings\": [],\n        \"notice\": \"Local maintenance record, not authenticated review or permission. Review deadlines never deactivate constraints or change verify/run results. Known inactive rules are ignored; orphan registry IDs require attention. Record only after reviewing the current rules; never refresh merely to clear findings.\"\n      }\n    },\n    \"sources\": {\n      \"status\": \"not-requested\"\n    }\n  },\n  \"summary\": {\n    \"requestedChecks\": 2,\n    \"passedChecks\": 2,\n    \"attentionChecks\": 0,\n    \"invalidChecks\": 0,\n    \"notRequestedChecks\": 1\n  },\n  \"notice\": \"Local checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\"\n}\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--registry",
+        "review.json",
+        "--format",
+        "text"
+      ],
+      "out": "COMBINED CHECK\nPASSED | scope staging | as of 2026-11-30T08:00:00.000Z | 2 active constraints\n2 requested | 2 passed | 0 attention | 0 invalid | 1 not requested\nverification: PASSED\nVERIFIED | 2 active constraints\nreview: PASSED\nRULE REVIEW\nCURRENT | 2/2 active rules have current review | scope staging | as of 2026-11-30T08:00:00.000Z | project compat\n2 registry entries | 0 known inactive entries ignored\nCURRENT A | owner team | reviewed 2026-11-30T08:00:00.000Z | review by 9999-12-31T23:59:59.000Z\nCURRENT B | owner team | reviewed 2026-11-30T08:00:00.000Z | review by 9999-12-31T23:59:59.000Z\nLocal maintenance record, not authenticated review or permission. Review deadlines never deactivate constraints or change verify/run results. Known inactive rules are ignored; orphan registry IDs require attention. Record only after reviewing the current rules; never refresh merely to clear findings.\n\nsources: NOT-REQUESTED\nLocal checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--registry",
+        "review.json",
+        "--format",
+        "markdown"
+      ],
+      "out": "# Handoff Check combined check\n\nPASSED | scope staging | as of 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | 2 active constraints\n\n2 requested | 2 passed | 0 attention | 0 invalid | 1 not requested\n\n## verification: PASSED\n\n# Handoff Check verification\n\n- Result: PASS\n- Scope: staging\n- Project: compat\n- Evaluated at: 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z\n- Active constraints checked: 2\n- Tracking: Content hashes with retained old content\n- Require content-aware handoff: true\n- Require active constraints: true\n\n## Findings\n\nNo findings.\n\nA pass checks declared constraints, not agent behavior or action authorization.\n\n\n## review: PASSED\n\n# Handoff Check rule review\n\n\nCURRENT | 2/2 active rules have current review | scope staging | as of 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | project compat\n\n2 registry entries | 0 known inactive entries ignored\n\nCURRENT A | owner team | reviewed 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | review by 9999&#45;12&#45;31T23&#58;59&#58;59&#46;000Z\n\nCURRENT B | owner team | reviewed 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | review by 9999&#45;12&#45;31T23&#58;59&#58;59&#46;000Z\n\nLocal maintenance record, not authenticated review or permission&#46; Review deadlines never deactivate constraints or change verify&#47;run results&#46; Known inactive rules are ignored; orphan registry IDs require attention&#46; Record only after reviewing the current rules; never refresh merely to clear findings&#46;\n\n\n## sources: NOT-REQUESTED\n\nLocal checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--sources",
+        "sources.json",
+        "--format",
+        "json"
+      ],
+      "out": "{\n  \"schemaVersion\": 1,\n  \"kind\": \"combined-check\",\n  \"status\": \"passed\",\n  \"scope\": \"staging\",\n  \"asOf\": \"2026-11-30T08:00:00.000Z\",\n  \"activeConstraintCount\": 2,\n  \"profile\": \"stage\",\n  \"projectId\": \"compat\",\n  \"policy\": {\n    \"requireContent\": true,\n    \"requireActive\": true\n  },\n  \"checks\": {\n    \"verification\": {\n      \"status\": \"passed\",\n      \"result\": {\n        \"schemaVersion\": 4,\n        \"projectId\": \"compat\",\n        \"tracking\": \"content\",\n        \"activeConstraintCount\": 2,\n        \"status\": \"verified\",\n        \"scope\": \"staging\",\n        \"asOf\": \"2026-11-30T08:00:00.000Z\",\n        \"expectedConstraints\": [\n          \"A\",\n          \"B\"\n        ],\n        \"reportedConstraints\": [\n          \"A\",\n          \"B\"\n        ],\n        \"findings\": []\n      }\n    },\n    \"review\": {\n      \"status\": \"not-requested\"\n    },\n    \"sources\": {\n      \"status\": \"passed\",\n      \"result\": {\n        \"schemaVersion\": 1,\n        \"kind\": \"source-check\",\n        \"status\": \"unchanged\",\n        \"projectId\": \"compat\",\n        \"scope\": \"staging\",\n        \"asOf\": \"2026-11-30T08:00:00.000Z\",\n        \"activeConstraintCount\": 2,\n        \"unchangedSourceCount\": 2,\n        \"registryEntryCount\": 2,\n        \"ignoredEntryCount\": 0,\n        \"rules\": [\n          {\n            \"id\": \"A\",\n            \"expected\": {\n              \"id\": \"A\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\"\n            },\n            \"recorded\": {\n              \"id\": \"A\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\"\n            },\n            \"path\": \"policy.txt\",\n            \"expectedFileHash\": \"sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\",\n            \"status\": \"UNCHANGED\",\n            \"observedFileHash\": \"sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\",\n            \"observedBytes\": 2\n          },\n          {\n            \"id\": \"B\",\n            \"expected\": {\n              \"id\": \"B\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\"\n            },\n            \"recorded\": {\n              \"id\": \"B\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\"\n            },\n            \"path\": \"policy.txt\",\n            \"expectedFileHash\": \"sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\",\n            \"status\": \"UNCHANGED\",\n            \"observedFileHash\": \"sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\",\n            \"observedBytes\": 2\n          }\n        ],\n        \"findings\": [],\n        \"notice\": \"Explicit local whole-file byte comparison, not semantic policy validation, authenticated history or authorization. File changes signal review needed; no constraints or baselines are refreshed. Known inactive/stale bindings are not read. Other verification commands do not load this registry. Reads and filesystem checks are not an atomic sandbox against concurrent changes.\"\n      }\n    }\n  },\n  \"summary\": {\n    \"requestedChecks\": 2,\n    \"passedChecks\": 2,\n    \"attentionChecks\": 0,\n    \"invalidChecks\": 0,\n    \"notRequestedChecks\": 1\n  },\n  \"notice\": \"Local checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\"\n}\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--sources",
+        "sources.json",
+        "--format",
+        "text"
+      ],
+      "out": "COMBINED CHECK\nPASSED | scope staging | as of 2026-11-30T08:00:00.000Z | 2 active constraints\n2 requested | 2 passed | 0 attention | 0 invalid | 1 not requested\nverification: PASSED\nVERIFIED | 2 active constraints\nreview: NOT-REQUESTED\nsources: PASSED\nSOURCE CHECK\nUNCHANGED | 2/2 active rule sources unchanged | scope staging | as of 2026-11-30T08:00:00.000Z | project compat\n2 registry entries | 0 known inactive entries ignored\nUNCHANGED A | policy.txt | sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\nUNCHANGED B | policy.txt | sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\nExplicit local whole-file byte comparison, not semantic policy validation, authenticated history or authorization. File changes signal review needed; no constraints or baselines are refreshed. Known inactive/stale bindings are not read. Other verification commands do not load this registry. Reads and filesystem checks are not an atomic sandbox against concurrent changes.\n\nLocal checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--sources",
+        "sources.json",
+        "--format",
+        "markdown"
+      ],
+      "out": "# Handoff Check combined check\n\nPASSED | scope staging | as of 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | 2 active constraints\n\n2 requested | 2 passed | 0 attention | 0 invalid | 1 not requested\n\n## verification: PASSED\n\n# Handoff Check verification\n\n- Result: PASS\n- Scope: staging\n- Project: compat\n- Evaluated at: 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z\n- Active constraints checked: 2\n- Tracking: Content hashes with retained old content\n- Require content-aware handoff: true\n- Require active constraints: true\n\n## Findings\n\nNo findings.\n\nA pass checks declared constraints, not agent behavior or action authorization.\n\n\n## review: NOT-REQUESTED\n\n## sources: PASSED\n\n# Handoff Check local sources\n\n\nUNCHANGED | 2/2 active rule sources unchanged | scope staging | as of 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | project compat\n\n2 registry entries | 0 known inactive entries ignored\n\nUNCHANGED A | policy&#46;txt | sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\n\nUNCHANGED B | policy&#46;txt | sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\n\nExplicit local whole&#45;file byte comparison, not semantic policy validation, authenticated history or authorization&#46; File changes signal review needed; no constraints or baselines are refreshed&#46; Known inactive&#47;stale bindings are not read&#46; Other verification commands do not load this registry&#46; Reads and filesystem checks are not an atomic sandbox against concurrent changes&#46;\n\n\nLocal checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--registry",
+        "review.json",
+        "--sources",
+        "sources.json",
+        "--format",
+        "json"
+      ],
+      "out": "{\n  \"schemaVersion\": 1,\n  \"kind\": \"combined-check\",\n  \"status\": \"passed\",\n  \"scope\": \"staging\",\n  \"asOf\": \"2026-11-30T08:00:00.000Z\",\n  \"activeConstraintCount\": 2,\n  \"profile\": \"stage\",\n  \"projectId\": \"compat\",\n  \"policy\": {\n    \"requireContent\": true,\n    \"requireActive\": true\n  },\n  \"checks\": {\n    \"verification\": {\n      \"status\": \"passed\",\n      \"result\": {\n        \"schemaVersion\": 4,\n        \"projectId\": \"compat\",\n        \"tracking\": \"content\",\n        \"activeConstraintCount\": 2,\n        \"status\": \"verified\",\n        \"scope\": \"staging\",\n        \"asOf\": \"2026-11-30T08:00:00.000Z\",\n        \"expectedConstraints\": [\n          \"A\",\n          \"B\"\n        ],\n        \"reportedConstraints\": [\n          \"A\",\n          \"B\"\n        ],\n        \"findings\": []\n      }\n    },\n    \"review\": {\n      \"status\": \"passed\",\n      \"result\": {\n        \"schemaVersion\": 1,\n        \"kind\": \"rule-review\",\n        \"status\": \"current\",\n        \"projectId\": \"compat\",\n        \"scope\": \"staging\",\n        \"asOf\": \"2026-11-30T08:00:00.000Z\",\n        \"activeConstraintCount\": 2,\n        \"currentReviewCount\": 2,\n        \"registryEntryCount\": 2,\n        \"ignoredEntryCount\": 0,\n        \"rules\": [\n          {\n            \"id\": \"A\",\n            \"status\": \"CURRENT\",\n            \"expected\": {\n              \"id\": \"A\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\"\n            },\n            \"recorded\": {\n              \"id\": \"A\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\"\n            },\n            \"owner\": \"team\",\n            \"reviewedAt\": \"2026-11-30T08:00:00.000Z\",\n            \"reviewBy\": \"9999-12-31T23:59:59.000Z\"\n          },\n          {\n            \"id\": \"B\",\n            \"status\": \"CURRENT\",\n            \"expected\": {\n              \"id\": \"B\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\"\n            },\n            \"recorded\": {\n              \"id\": \"B\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\"\n            },\n            \"owner\": \"team\",\n            \"reviewedAt\": \"2026-11-30T08:00:00.000Z\",\n            \"reviewBy\": \"9999-12-31T23:59:59.000Z\"\n          }\n        ],\n        \"findings\": [],\n        \"notice\": \"Local maintenance record, not authenticated review or permission. Review deadlines never deactivate constraints or change verify/run results. Known inactive rules are ignored; orphan registry IDs require attention. Record only after reviewing the current rules; never refresh merely to clear findings.\"\n      }\n    },\n    \"sources\": {\n      \"status\": \"passed\",\n      \"result\": {\n        \"schemaVersion\": 1,\n        \"kind\": \"source-check\",\n        \"status\": \"unchanged\",\n        \"projectId\": \"compat\",\n        \"scope\": \"staging\",\n        \"asOf\": \"2026-11-30T08:00:00.000Z\",\n        \"activeConstraintCount\": 2,\n        \"unchangedSourceCount\": 2,\n        \"registryEntryCount\": 2,\n        \"ignoredEntryCount\": 0,\n        \"rules\": [\n          {\n            \"id\": \"A\",\n            \"expected\": {\n              \"id\": \"A\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\"\n            },\n            \"recorded\": {\n              \"id\": \"A\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\"\n            },\n            \"path\": \"policy.txt\",\n            \"expectedFileHash\": \"sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\",\n            \"status\": \"UNCHANGED\",\n            \"observedFileHash\": \"sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\",\n            \"observedBytes\": 2\n          },\n          {\n            \"id\": \"B\",\n            \"expected\": {\n              \"id\": \"B\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\"\n            },\n            \"recorded\": {\n              \"id\": \"B\",\n              \"revision\": 1,\n              \"contentHash\": \"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\"\n            },\n            \"path\": \"policy.txt\",\n            \"expectedFileHash\": \"sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\",\n            \"status\": \"UNCHANGED\",\n            \"observedFileHash\": \"sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\",\n            \"observedBytes\": 2\n          }\n        ],\n        \"findings\": [],\n        \"notice\": \"Explicit local whole-file byte comparison, not semantic policy validation, authenticated history or authorization. File changes signal review needed; no constraints or baselines are refreshed. Known inactive/stale bindings are not read. Other verification commands do not load this registry. Reads and filesystem checks are not an atomic sandbox against concurrent changes.\"\n      }\n    }\n  },\n  \"summary\": {\n    \"requestedChecks\": 3,\n    \"passedChecks\": 3,\n    \"attentionChecks\": 0,\n    \"invalidChecks\": 0,\n    \"notRequestedChecks\": 0\n  },\n  \"notice\": \"Local checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\"\n}\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--registry",
+        "review.json",
+        "--sources",
+        "sources.json",
+        "--format",
+        "text"
+      ],
+      "out": "COMBINED CHECK\nPASSED | scope staging | as of 2026-11-30T08:00:00.000Z | 2 active constraints\n3 requested | 3 passed | 0 attention | 0 invalid | 0 not requested\nverification: PASSED\nVERIFIED | 2 active constraints\nreview: PASSED\nRULE REVIEW\nCURRENT | 2/2 active rules have current review | scope staging | as of 2026-11-30T08:00:00.000Z | project compat\n2 registry entries | 0 known inactive entries ignored\nCURRENT A | owner team | reviewed 2026-11-30T08:00:00.000Z | review by 9999-12-31T23:59:59.000Z\nCURRENT B | owner team | reviewed 2026-11-30T08:00:00.000Z | review by 9999-12-31T23:59:59.000Z\nLocal maintenance record, not authenticated review or permission. Review deadlines never deactivate constraints or change verify/run results. Known inactive rules are ignored; orphan registry IDs require attention. Record only after reviewing the current rules; never refresh merely to clear findings.\n\nsources: PASSED\nSOURCE CHECK\nUNCHANGED | 2/2 active rule sources unchanged | scope staging | as of 2026-11-30T08:00:00.000Z | project compat\n2 registry entries | 0 known inactive entries ignored\nUNCHANGED A | policy.txt | sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\nUNCHANGED B | policy.txt | sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\nExplicit local whole-file byte comparison, not semantic policy validation, authenticated history or authorization. File changes signal review needed; no constraints or baselines are refreshed. Known inactive/stale bindings are not read. Other verification commands do not load this registry. Reads and filesystem checks are not an atomic sandbox against concurrent changes.\n\nLocal checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "check",
+        "--profile",
+        "stage",
+        "--as-of",
+        "2026-11-30T08:00:00.000Z",
+        "--registry",
+        "review.json",
+        "--sources",
+        "sources.json",
+        "--format",
+        "markdown"
+      ],
+      "out": "# Handoff Check combined check\n\nPASSED | scope staging | as of 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | 2 active constraints\n\n3 requested | 3 passed | 0 attention | 0 invalid | 0 not requested\n\n## verification: PASSED\n\n# Handoff Check verification\n\n- Result: PASS\n- Scope: staging\n- Project: compat\n- Evaluated at: 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z\n- Active constraints checked: 2\n- Tracking: Content hashes with retained old content\n- Require content-aware handoff: true\n- Require active constraints: true\n\n## Findings\n\nNo findings.\n\nA pass checks declared constraints, not agent behavior or action authorization.\n\n\n## review: PASSED\n\n# Handoff Check rule review\n\n\nCURRENT | 2/2 active rules have current review | scope staging | as of 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | project compat\n\n2 registry entries | 0 known inactive entries ignored\n\nCURRENT A | owner team | reviewed 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | review by 9999&#45;12&#45;31T23&#58;59&#58;59&#46;000Z\n\nCURRENT B | owner team | reviewed 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | review by 9999&#45;12&#45;31T23&#58;59&#58;59&#46;000Z\n\nLocal maintenance record, not authenticated review or permission&#46; Review deadlines never deactivate constraints or change verify&#47;run results&#46; Known inactive rules are ignored; orphan registry IDs require attention&#46; Record only after reviewing the current rules; never refresh merely to clear findings&#46;\n\n\n## sources: PASSED\n\n# Handoff Check local sources\n\n\nUNCHANGED | 2/2 active rule sources unchanged | scope staging | as of 2026&#45;11&#45;30T08&#58;00&#58;00&#46;000Z | project compat\n\n2 registry entries | 0 known inactive entries ignored\n\nUNCHANGED A | policy&#46;txt | sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\n\nUNCHANGED B | policy&#46;txt | sha256:8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4\n\nExplicit local whole&#45;file byte comparison, not semantic policy validation, authenticated history or authorization&#46; File changes signal review needed; no constraints or baselines are refreshed&#46; Known inactive&#47;stale bindings are not read&#46; Other verification commands do not load this registry&#46; Reads and filesystem checks are not an atomic sandbox against concurrent changes&#46;\n\n\nLocal checks of declarations and explicitly selected metadata, not authorization or proof of behavior. Not-requested sections were not checked. Reads and source observations are not atomic; no inputs or baselines are changed.\n",
+      "err": "",
+      "code": 0
+    }
+  ],
+  "v1SchemaSha256": "f9a7cec0484d39ee29822e995eaad04b3b1c1ef8341537a9e3931dfe36170021"
+}

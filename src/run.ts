@@ -25,6 +25,7 @@ export interface RunOptions {
   handoff?: string;
   registry?: string;
   sources?: string;
+  relations?: string;
 }
 
 /** A local preflight around an explicitly supplied executable, never a shell string. */
@@ -87,7 +88,11 @@ export async function runVerified(
   );
   try {
     let result: VerificationResult;
-    if (options.registry !== undefined || options.sources !== undefined) {
+    if (
+      options.registry !== undefined ||
+      options.sources !== undefined ||
+      options.relations !== undefined
+    ) {
       const prepared = await prepareCheck(
         cwd,
         { ...options, format: "text" },
@@ -106,7 +111,7 @@ export async function runVerified(
         else if ("result" in section) {
           for (const finding of section.result.findings.slice(0, 10))
             process.stderr.write(
-              `RUN FINDING ${name} ${finding.code}${finding.id ? ` ${terminalText(finding.id).slice(0, 128)}` : ""}\n`,
+              `RUN FINDING ${name} ${finding.code}${"id" in finding && finding.id ? ` ${terminalText(finding.id).slice(0, 128)}` : ""}\n`,
             );
           if (section.result.findings.length > 10)
             process.stderr.write(
