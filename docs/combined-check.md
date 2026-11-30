@@ -3,8 +3,8 @@
 With an existing reviewed configuration and Node.js 22+, run:
 
 ```sh
-npx handoff-check@0.12.0 check --profile production
-npx handoff-check@0.12.0 check --profile production --registry rules.review.json --sources sources.json --format json
+npx handoff-check@0.13.0 check --profile production
+npx handoff-check@0.13.0 check --profile production --registry rules.review.json --sources sources.json --format json
 ```
 
 Choose an explicitly configured profile, or use --scope with optional

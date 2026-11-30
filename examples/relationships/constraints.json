@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 3,
+  "projectId": "synthetic-relations",
+  "constraints": [
+    {
+      "id": "A",
+      "revision": 1,
+      "scope": "global",
+      "description": "Require deployment review",
+      "source": "synthetic:review"
+    },
+    {
+      "id": "B",
+      "revision": 1,
+      "scope": "staging",
+      "description": "Keep the staging review rule active",
+      "source": "synthetic:staging",
+      "expiresAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": "C",
+      "revision": 1,
+      "scope": "production",
+      "description": "Production-specific review",
+      "source": "synthetic:production"
+    }
+  ]
+}

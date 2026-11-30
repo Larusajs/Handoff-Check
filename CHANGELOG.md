@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0
+
+- Add standalone requires/conflicts plans, reference-bound registries and reports.
+- Capture every authored known endpoint project-wide without lifecycle filtering.
+- Evaluate unknown/stale references before deterministic active-set edge checks.
+- Report both endpoint details and no-active/no-applicable attention states.
+- Reject self/duplicate/reverse-conflict edges and more than 256 entries.
+- Preserve existing contracts, hashes, command policies and opt-in boundaries.
+
 ## 0.12.0
 
 - Add opt-in review/source maintenance gates to run through explicit registry paths.

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "projectId": "synthetic-relations",
+  "capturedAt": "2026-11-30T08:00:00.000Z",
+  "relations": [
+    {
+      "id": "R-1",
+      "kind": "requires",
+      "from": {
+        "id": "A",
+        "revision": 1,
+        "contentHash": "sha256:3d4901203c620ddc6a39461abb5bc631feb3732f66a3c33c9b1fdead3daf48ef"
+      },
+      "to": {
+        "id": "B",
+        "revision": 1,
+        "contentHash": "sha256:327a053ee1cfadfa58190f274a51d16e1c94bd4e249136bac1ccbaccc3010b5a"
+      }
+    },
+    {
+      "id": "R-2",
+      "kind": "conflicts",
+      "from": {
+        "id": "B",
+        "revision": 1,
+        "contentHash": "sha256:327a053ee1cfadfa58190f274a51d16e1c94bd4e249136bac1ccbaccc3010b5a"
+      },
+      "to": {
+        "id": "C",
+        "revision": 1,
+        "contentHash": "sha256:ec5bc4f5869c6bd450502e4a9ca2555df6cee7bf803db25e7681870fa968f1f2"
+      }
+    }
+  ]
+}

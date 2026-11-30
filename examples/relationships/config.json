@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "projectId": "synthetic-relations",
+  "constraints": "constraints.json",
+  "profiles": {
+    "stage": {
+      "scope": "staging"
+    },
+    "prod": {
+      "scope": "production"
+    }
+  }
+}

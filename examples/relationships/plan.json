@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "projectId": "synthetic-relations",
+  "relations": [
+    {
+      "id": "R-1",
+      "kind": "requires",
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "id": "R-2",
+      "kind": "conflicts",
+      "from": "B",
+      "to": "C"
+    }
+  ]
+}
