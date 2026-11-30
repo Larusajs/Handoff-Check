@@ -49,6 +49,38 @@ jobs:
           npx --yes --offline --package="$PACKAGE" handoff-check snapshot --task "Resume migrations" --output handoff.next.json
           npx --yes --offline --package="$PACKAGE" handoff-check verify --handoff handoff.next.json --require-content --require-active --format json > active-result.json
           node -e 'const r=require("./active-result.json");if(r.status!=="verified"||r.activeConstraintCount!==1)process.exit(1)'
+          node -e 'const fs=require("node:fs");fs.writeFileSync("relations-manifest.json",JSON.stringify({schemaVersion:2,constraints:[{id:"A",revision:1,scope:"global",description:"Requires review",source:"synthetic:A"},{id:"B",revision:1,scope:"staging",description:"Review window",source:"synthetic:B",expiresAt:"2021-01-01T00:00:00Z"}]}));fs.writeFileSync("relations-plan.json",JSON.stringify({schemaVersion:1,relations:[{id:"R-1",kind:"requires",from:"A",to:"B"}]}))'
+          npx --yes --offline --package="$PACKAGE" handoff-check relations-record --constraints relations-manifest.json --relations relations-plan.json --as-of 2020-01-01T00:00:00Z --output relations-registry.json
+          npx --yes --offline --package="$PACKAGE" handoff-check relations --constraints relations-manifest.json --scope staging --relations relations-registry.json --as-of 2020-01-01T00:00:00Z --format json > relations-pass.json
+          node -e 'const r=require("./relations-pass.json");if(r.kind!=="rule-relations"||r.status!=="satisfied"||r.applicableRelationCount!==1)process.exit(1);require("node:fs").copyFileSync("relations-registry.json","relations-original.json")'
+          if npx --yes --offline --package="$PACKAGE" handoff-check relations-record --constraints relations-manifest.json --relations relations-plan.json --output relations-registry.json; then
+            exit 1
+          else
+            RELATIONS_EXIT=$?
+            test "$RELATIONS_EXIT" -eq 2
+          fi
+          node -e 'const fs=require("node:fs");if(!fs.readFileSync("relations-registry.json").equals(fs.readFileSync("relations-original.json")))process.exit(1)'
+          if npx --yes --offline --package="$PACKAGE" handoff-check relations --constraints relations-manifest.json --scope staging --relations relations-registry.json --as-of 2021-01-01T00:00:00Z --format json > relations-expired.json; then
+            exit 1
+          else
+            RELATIONS_EXIT=$?
+            test "$RELATIONS_EXIT" -eq 1
+          fi
+          node -e 'const fs=require("node:fs"),r=require("./relations-expired.json");if(r.relations[0].status!=="REQUIRES_INACTIVE")process.exit(1);const m=require("./relations-manifest.json");m.constraints[1].revision=2;fs.writeFileSync("relations-manifest.json",JSON.stringify(m))'
+          if npx --yes --offline --package="$PACKAGE" handoff-check relations --constraints relations-manifest.json --scope staging --relations relations-registry.json --as-of 2020-01-01T00:00:00Z --format json > relations-stale.json; then
+            exit 1
+          else
+            RELATIONS_EXIT=$?
+            test "$RELATIONS_EXIT" -eq 1
+          fi
+          node -e 'const fs=require("node:fs"),r=require("./relations-stale.json");if(r.relations[0].status!=="STALE_ENDPOINT")process.exit(1);const registry=require("./relations-registry.json");registry.projectId="foreign";fs.writeFileSync("relations-foreign.json",JSON.stringify(registry))'
+          if npx --yes --offline --package="$PACKAGE" handoff-check relations --constraints relations-manifest.json --scope staging --relations relations-foreign.json --format json > relations-invalid.out 2> relations-invalid.err; then
+            exit 1
+          else
+            RELATIONS_EXIT=$?
+            test "$RELATIONS_EXIT" -eq 2
+          fi
+          node -e 'if(require("node:fs").readFileSync("relations-invalid.out","utf8")!=="")process.exit(1)'
           npx --yes --offline --package="$PACKAGE" handoff-check review-record --owner ci-team --review-by 2021-01-01T00:00:00Z --as-of 2020-01-01T00:00:00Z --output rules.review.json
           npx --yes --offline --package="$PACKAGE" handoff-check review --registry rules.review.json --as-of 2020-01-01T00:00:00Z --format json > review-current.json
           node -e 'const r=require("./review-current.json");if(r.kind!=="rule-review"||r.status!=="current"||r.currentReviewCount!==1||r.rules[0].owner!=="ci-team")process.exit(1)'
