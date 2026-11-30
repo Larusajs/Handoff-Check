@@ -9,6 +9,7 @@ import { diffSnapshots, diffText } from "./diff.js";
 import { doctor } from "./doctor.js";
 import { initialize } from "./initialize.js";
 import { hookConfig, lifecycleHook, readHookInput } from "./lifecycle.js";
+import { relationsCommand } from "./relations-cli.js";
 import {
   explanationText,
   terminalText,
@@ -31,6 +32,8 @@ import { checkProject, explain, snapshot, verify } from "./verifier.js";
 const help = `Handoff Check
 
 Usage: handoff-check verify --scope <scope> [options]
+       handoff-check relations --relations <registry> [options]
+       handoff-check relations-record --relations <plan> [--output <new-file>] [options]
        handoff-check check [--profile <name>] [--registry <review-file>] [--sources <source-registry>] [options]
        handoff-check source-check --sources <source-registry> [options]
        handoff-check source-record --bindings <binding-plan> [--output <new-file>] [options]
@@ -48,6 +51,7 @@ Usage: handoff-check verify --scope <scope> [options]
        handoff-check hook --host claude --config <absolute-path> [--require-active]
 
 Options:
+  --relations <path>    relations/relations-record: explicit registry/plan, cwd relative
   --sources <path>      source-check/check/run: explicit local-source registry (cwd relative)
   --bindings <path>     source-record: explicit rule/path binding plan (cwd relative)
   --registry <path>     review/check/run: explicit review registry (resolved from cwd)
@@ -78,6 +82,7 @@ Options:
 
 Exit codes: verify 0 verified / 1 mismatch; diff 0 unchanged / 1 different; doctor 0 healthy / 1 attention.
 Review: 0 current maintenance / 1 attention (including zero active); never changes rule applicability/default run.
+Relations: standalone 0 satisfied / 1 attention (including no applicable edges); invalid input 2.
 Source-check: 0 unchanged / 1 attention (including zero active); no implicit source reads by verify/run.
 Check: mandatory content/nonempty verification; optional --registry/--sources, not requested otherwise.
 Combined check exits 0 passed / 1 attention / 2 invalid, preserving independent section results.
@@ -128,6 +133,7 @@ async function main(): Promise<number> {
         "review-by": { type: "string" },
         sources: { type: "string" },
         bindings: { type: "string" },
+        relations: { type: "string" },
       },
     });
     format = values.format;
@@ -145,6 +151,8 @@ async function main(): Promise<number> {
       positionals.length !== 1 ||
       ![
         "verify",
+        "relations",
+        "relations-record",
         "check",
         "init",
         "snapshot",
@@ -162,10 +170,31 @@ async function main(): Promise<number> {
       ].includes(positionals[0] ?? "")
     )
       throw new InputError(
-        "Expected command: verify, check, snapshot, explain, init, setup, diff, run, review, review-record, source-check, source-record, doctor, hook or hook-config (use --help for usage)",
+        "Expected command: verify, check, snapshot, explain, init, setup, diff, run, review, review-record, source-check, source-record, relations, relations-record, doctor, hook or hook-config (use --help for usage)",
       );
     const cwd = process.cwd();
     const command = positionals[0];
+    if (command === "relations" || command === "relations-record") {
+      const allowed = [
+        "config",
+        "profile",
+        "constraints",
+        "relations",
+        "as-of",
+        "format",
+        ...(command === "relations" ? ["scope"] : ["output"]),
+      ];
+      if (rawArgs.includes("--"))
+        throw new InputError(`${command} does not accept a command separator`);
+      for (const key of Object.keys(values))
+        if (!allowed.includes(key))
+          throw new InputError(`--${key} is not supported by ${command}`);
+      return await relationsCommand(cwd, command, values);
+    }
+    if (values.relations !== undefined)
+      throw new InputError(
+        "--relations is only supported by relations and relations-record",
+      );
     if (command === "check") {
       if (rawArgs.includes("--"))
         throw new InputError(
