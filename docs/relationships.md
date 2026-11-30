@@ -19,7 +19,7 @@ A separate plan names edges and endpoint IDs:
 After reviewing that declaration:
 
 ```sh
-npx handoff-check@0.13.0 relations-record --config .handoff-check.json --relations plan.json --output relationships.next.json
+npx handoff-check@0.14.0 relations-record --config .handoff-check.json --relations plan.json --output relationships.next.json
 ```
 
 Every endpoint must exist anywhere in the manifest. Capture is project-wide:
@@ -38,8 +38,8 @@ An empty plan may create an empty record, but provides no checked edge coverage.
 ## Evaluate explicitly
 
 ```sh
-npx handoff-check@0.13.0 relations --profile stage --relations relationships.next.json --format json
-npx handoff-check@0.13.0 relations --profile stage --relations relationships.next.json --format markdown
+npx handoff-check@0.14.0 relations --profile stage --relations relationships.next.json --format json
+npx handoff-check@0.14.0 relations --profile stage --relations relationships.next.json --format markdown
 ```
 
 The metadata path is explicit and cwd-relative. Configured manifest paths resolve
@@ -97,14 +97,39 @@ agreement, activity truth and aggregate counts beyond schema shape checks.
 These are unauthenticated local declarations, not semantic consistency,
 authorization or proof of agent behavior. Reads are non-atomic. Metadata can reveal
 IDs and hashes; review before sharing. No network/model/Git/transcript/contact or
-source-reference inspection occurs. Existing verify/check/run/hooks never load
-relationship metadata and reject --relations. Future integration needs a deliberate
-versioned design; this feature does not silently gate commands.
+source-reference inspection occurs. Verify/hooks never load relationship metadata.
+Check/run load it only with explicit --relations; no command silently gains a gate.
+
+## Explicit combined checks and command gates
+
+With an existing reviewed handoff and registry:
+
+```sh
+npx handoff-check@0.14.0 check --profile stage --relations relationships.next.json --format json
+npx handoff-check@0.14.0 run --profile stage --relations relationships.next.json -- node scripts/preflight.js
+```
+
+Relationship-only selection still verifies content and requires a nonempty active
+set. Check emits combined-check v2 with four sections; verification and relationships
+are requested, while review/sources stay not-requested unless selected. Without
+--relations, check retains the exact three-section v1 report. See [combined
+reports and schema loading](combined-check.md).
+
+Run blocks on relationship attention (exit 1) or invalid selected metadata (exit 2),
+which dominates attention. It reevaluates all selected checks at a fresh final
+clock after source I/O. An expired required target therefore blocks even if
+verification passes. Empty/no-applicable registries, unknown/stale endpoints and
+conflicts also block. Missing/malformed/foreign relationship metadata is an
+independent invalid section in check and blocks run without launching a child.
+Registry paths resolve from cwd; no record is captured, updated or inferred.
+The same five-second watchdog and cancellation cover relationship metadata reads.
+The --relations argument after run's -- boundary belongs literally to the child.
+See [command limits](verified-commands.md); reads and launch remain non-atomic.
 
 ## Synthetic example
 
 ```sh
-npx handoff-check@0.13.0 relations --config examples/relationships/config.json --profile stage --relations examples/relationships/registry.json --as-of 2026-11-30T08:00:00Z --format json
+npx handoff-check@0.14.0 relations --config examples/relationships/config.json --profile stage --relations examples/relationships/registry.json --as-of 2026-11-30T08:00:00Z --format json
 ```
 
 Expect satisfied/exit 0. At 2026-12-01T08:00:00Z, B expires exactly and A requires

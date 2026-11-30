@@ -76,4 +76,7 @@ Standalone relationship evaluation consumes explicit reference-bound edges and
 reuses explain's active set. Capture is project-wide; unknown/stale endpoint
 references precede activity. Separate CLI adapters own regular metadata reads and
 exclusive record outputs. Existing engines never implicitly load relationships.
-See ADR 0013 for counts, hypotheses and non-inference boundaries.
+Check/run can explicitly select the same relationship evaluator through prepared
+metadata; only that selection emits check v2 or adds the command gate. See ADR
+0014 for compatibility and final-clock behavior, and ADR 0013 for standalone
+counts, hypotheses and non-inference boundaries.

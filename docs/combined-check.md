@@ -3,14 +3,14 @@
 With an existing reviewed configuration and Node.js 22+, run:
 
 ```sh
-npx handoff-check@0.13.0 check --profile production
-npx handoff-check@0.13.0 check --profile production --registry rules.review.json --sources sources.json --format json
+npx handoff-check@0.14.0 check --profile production
+npx handoff-check@0.14.0 check --profile production --registry rules.review.json --sources sources.json --format json
 ```
 
 Choose an explicitly configured profile, or use --scope with optional
 --constraints/--handoff overrides. Profile selection rejects those overrides.
 --config chooses the configuration; configured inputs and source bindings resolve
-from its directory. Explicit input, registry and sources paths resolve from cwd.
+from its directory. Explicit input, registry, sources and relations paths resolve from cwd.
 
 Every check verifies the saved handoff with mandatory content tracking and at
 least one active rule. Legacy ID-only handoffs are invalid. There are no force,
@@ -19,6 +19,8 @@ skip, policy override, output, Git, child-command or recording flags. Use
 current clock after metadata reads. Sources are always current file bytes.
 
 Review is included only with --registry; source inspection only with --sources.
+Relationships are included only with --relations <existing registry>; no capture
+or adoption occurs. See [relationship semantics](relationships.md).
 No maintenance registry is discovered implicitly. Omitted sections are explicitly
 NOT-REQUESTED, not passed. Use the existing review-record/source-record workflows
 after actual review; check never captures, adopts, refreshes or writes inputs.
@@ -30,8 +32,22 @@ JSON uses [combined schema v1](../schemas/check.v1.schema.json), kind combined-c
 with status passed, attention or invalid. Each selected section contains its
 unchanged engine result and passed/attention state, or invalid with a bounded
 diagnostic. Invalid sections never contain fabricated successful results.
-Unselected sections contain only status not-requested. The summary counts all
-three sections; requestedChecks excludes not-requested sections.
+Unselected sections contain only status not-requested. Without --relations, the report and all three summary sections remain byte-compatible
+with 0.13. requestedChecks excludes not-requested sections.
+
+With --relations, JSON uses [combined schema v2](../schemas/check.v2.schema.json).
+It adds a fourth relations section: passed with the unchanged satisfied relationship
+result, attention with its unchanged attention result, or invalid with an error only.
+Relations is always requested in v2, even if its metadata could not be read or parsed.
+Review and sources may still be not-requested. Counts sum to four, with two to four
+requested checks. Text and Markdown include the same fourth section.
+
+For schema consumers, register check.v1 first, then each referenced standalone
+result schema only if its canonical $id is not already registered, then check.v2.
+The unchanged v1 schema embeds review/source resources with their canonical IDs;
+registering those IDs twice is an error in validators such as Ajv. v2 references
+the canonical v1 verification, review, source and relationship result resources.
+Register these local packaged resources before compiling v2; no network load is needed.
 
 The schema validates section shapes and engine-status coupling. Runtime engines
 enforce semantic relationships, shared context, aggregate precedence and summary
@@ -70,5 +86,5 @@ before sharing. Shell redirection can truncate files independently of this CLI:
 never redirect reports onto inputs.
 
 Default verify/run/review/source-check outputs and policies remain unchanged.
-Run can explicitly select maintenance with --registry/--sources in 0.12, but this
+Run can explicitly select maintenance with --registry/--sources/--relations, but this
 command does not install hooks or enable maintenance in another workflow.

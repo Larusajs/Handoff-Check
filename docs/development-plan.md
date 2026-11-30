@@ -186,8 +186,9 @@ Priority: medium. Keep source inspection separate from normal verify semantics.
 - Ownership/review-by shipped in 0.9 in a separate registry. Revisit team-specific
   policies only with pilot demand, keeping overdue review distinct from expiry.
 - Explicit conflicts/requires shipped standalone in 0.13 as an authorized product
-  hypothesis. Integration into check/run and free-text contradiction inference are
-  not implemented; any integration needs a deliberate versioned design.
+  hypothesis. Explicit opt-in check/run gates shipped in 0.14 under ADR 0014, preserving
+  default v1 reports and command behavior. Free-text contradiction inference remains
+  deferred; no relationship is inferred or discovered automatically.
 
 Acceptance: each addition has a versioned schema/ADR, migration guidance,
 deterministic tests, and no implicit network fetches, arbitrary command execution,
