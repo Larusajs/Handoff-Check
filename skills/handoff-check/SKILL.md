@@ -6,6 +6,14 @@ description: Verify declared constraint IDs against a local reviewed manifest be
 
 # Handoff Check
 
+For explicitly authored requires/conflicts metadata, use standalone `relations`
+with `--relations <registry>`. Unknown/stale endpoints need attention before
+activity; empty/no-applicable registries do not establish coverage. Only after
+reviewing declared edges, use `relations-record --relations <plan>` to create a
+new project-wide record, including inactive endpoints. Never infer edges from
+prose or refresh records to clear findings. Relationships do not gate check/run;
+see the packaged relationships guide for semantics and deliberate adoption.
+
 When explicitly asked to gate a command on maintenance, use existing `run` with
 the selected `--registry` and/or `--sources` before its `--` executable boundary.
 Attention or invalid selected records block launch; do not refresh them to clear
@@ -170,7 +178,7 @@ When ownership/review-window checks are requested, use
 `review --profile <intended-profile> --registry <explicit-file> --format json`.
 Exit 0 means current maintenance, 1 attention, 2 invalid. Stale refers to a changed
 revision/hash; overdue metadata never deactivates the rule. This result does not
-replace verify or change run/hook policy. No registry is discovered implicitly.
+replace verify or change default run/hook policy. No registry is discovered implicitly.
 
 Only after an explicitly completed rule review, use `review-record --owner <owner>
 --review-by <UTC> --output <new-file>` with the intended scope/profile. One owner

@@ -46,7 +46,8 @@ Review maintenance is independent of verification. A strict separate registry
 binds ownership/deadlines to existing rule references; review reuses explain's
 active selection and never modifies applicability. Review-record explicitly
 captures selected active references without merging or refreshing handoffs.
-Neither verify/run nor lifecycle/doctor load the registry. See ADR 0009.
+Verify and default run, lifecycle and doctor do not load the registry. Explicit
+check/run maintenance selection can load it. See ADRs 0009, 0011 and 0012.
 
 Source inspection is another explicit adapter. Pure source selection/checking
 accepts CLI-supplied observations; only the filesystem adapter resolves declared
@@ -70,3 +71,9 @@ uses its original selection clock. Missing newly eligible observations fail clos
 No-flags run retains its prior path and diagnostics. See ADR 0012 for timing limits.
 
 See decisions/0001-constraint-lifecycle.md for lifecycle and scope semantics.
+
+Standalone relationship evaluation consumes explicit reference-bound edges and
+reuses explain's active set. Capture is project-wide; unknown/stale endpoint
+references precede activity. Separate CLI adapters own regular metadata reads and
+exclusive record outputs. Existing engines never implicitly load relationships.
+See ADR 0013 for counts, hypotheses and non-inference boundaries.

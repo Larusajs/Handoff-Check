@@ -11,7 +11,11 @@ Recruitment, consented feedback and measured observations remain future work.
 [ADR 0012](decisions/0012-maintained-command-preflight.md). Explicit maintenance
 selection and a final clock do not establish behavioral compliance or authorization.
 
-Status: implementation milestones through 0.12 are implemented; human pilot evidence
+0.13 implements [standalone explicit relationships](relationships.md), recorded in
+[ADR 0013](decisions/0013-explicit-rule-relationships.md). The maintainer selected
+this roadmap hypothesis without claiming observed pilot demand or enforcement.
+
+Status: implementation milestones through 0.13 are implemented; human pilot evidence
 and later milestones remain proposed.
 Research reviewed: 2026-11-24. Version labels below are targets, not release promises.
 
@@ -173,7 +177,7 @@ reads. No URL fetching, semantic diff, automatic refresh or implicit enforcement
 See [usage and filesystem limits](local-sources.md). Section bindings and actual
 pilot measurements remain future work.
 
-## Later: relationship maintenance, gated by pilot demand
+## Relationship maintenance and remaining hypotheses
 
 Priority: medium. Keep source inspection separate from normal verify semantics.
 
@@ -181,8 +185,9 @@ Priority: medium. Keep source inspection separate from normal verify semantics.
   with pilot demand and explicit versioned parsing/normalization semantics.
 - Ownership/review-by shipped in 0.9 in a separate registry. Revisit team-specific
   policies only with pilot demand, keeping overdue review distinct from expiry.
-- Consider explicitly declared relationships such as conflicts/requires. Validate
-  these deterministically; defer free-text contradiction inference.
+- Explicit conflicts/requires shipped standalone in 0.13 as an authorized product
+  hypothesis. Integration into check/run and free-text contradiction inference are
+  not implemented; any integration needs a deliberate versioned design.
 
 Acceptance: each addition has a versioned schema/ADR, migration guidance,
 deterministic tests, and no implicit network fetches, arbitrary command execution,
