@@ -27,6 +27,22 @@ Status: implementation milestones through 0.15 are implemented; human pilot evid
 and later milestones remain proposed.
 Research reviewed: 2026-11-24. Version labels below are targets, not release promises.
 
+## Pilot evidence and remaining gates
+
+The [2026-12-01 technical pilot](pilots/2026-12-01-technical-pilot.md) observed eight
+scenarios and 16 expected-code CLI invocations using public 0.15.0 and temporary
+candidate metadata for one authorized read-only project. Tracked bytes and observed
+Git state were preserved. Deliberately changed copies exercised expected behavior;
+no CLI defect or feature demand was established. These technical checks do not
+satisfy the five-repository pilot goal or establish onboarding quality, time savings
+or behavioral compliance.
+
+Use the [pilot guide](pilot-guide.md), [observation template](pilot-observation-template.md)
+and [sanitized feedback form](https://github.com/Larusajs/Handoff-Check/issues/new?template=pilot_feedback.yml)
+for the next consented observations. Recruitment, participant consent, human failure
+interpretation and actual measurement methods/results remain explicit evidence gates.
+Do not count additional synthetic scenarios or repeated runs as additional users.
+
 ## Product direction
 
 Make it clear and repeatable that current declared constraints were checked for
