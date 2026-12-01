@@ -1,0 +1,84 @@
+name: Pilot feedback
+description: Share sanitized observations from using Handoff Check.
+title: "[Pilot feedback]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use project aliases and synthetic examples only.
+        Omit private names/paths, real-project rule/source content and file hashes,
+        credentials and private raw reports. Intentionally synthetic minimal
+        reproductions (including references) and public package-integrity
+        diagnostics may be shared after review. A technical pass does not establish human
+        usability, time savings or behavioral compliance.
+        See the [pilot guide](https://github.com/Larusajs/Handoff-Check/blob/main/docs/pilot-guide.md).
+  - type: input
+    id: version
+    attributes:
+      label: Tool version and installation method
+      placeholder: "0.15.0 via pinned npx; Node.js version and OS"
+    validations:
+      required: true
+  - type: dropdown
+    id: observation_type
+    attributes:
+      label: Kind of observation
+      options:
+        - Automated technical check
+        - Human-operated onboarding
+        - Consented participant feedback
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Sanitized setup and deliberate choices
+      description: |
+        Give a project alias, scope/profile and selected checks. State whether
+        this used an approved read-only checkout or a disposable copy, where the
+        source root was relative to metadata, and how rules/baselines were reviewed.
+        Describe a single-agent, multi-agent/worktree or multiple-environment workflow.
+        Do not include private paths, real-project rule text or source hashes.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Expected and observed behavior
+      description: |
+        Use sanitized commands, exit codes and section/finding codes. Separate
+        unchanged real inputs from deliberately changed disposable copies.
+        Do not paste private raw reports. Mark untested scenarios explicitly.
+    validations:
+      required: true
+  - type: textarea
+    id: preservation
+    attributes:
+      label: Input and application preservation
+      description: Describe how you checked bytes and Git state before/after; keep real-project file hashes private.
+    validations:
+      required: true
+  - type: textarea
+    id: interpretation
+    attributes:
+      label: Findings understood or confusing
+      description: Distinguish your observations from participant feedback. Include quotes only with permission.
+  - type: textarea
+    id: measurement
+    attributes:
+      label: Measurements, if actually collected
+      description: Give the measurement method and observed values. Leave blank if none; do not infer time saved from a command passing.
+  - type: textarea
+    id: follow_up
+    attributes:
+      label: Limitations and next steps
+      description: Include unresolved setup issues and evidence still needed, without identifying private projects or people.
+  - type: checkboxes
+    id: publication_review
+    attributes:
+      label: Public submission review
+      options:
+        - label: I removed private names/paths, real-project content and file hashes, credentials and private raw reports; any minimal reproduction is intentionally synthetic.
+          required: true
+        - label: Any participant feedback included here has permission to be shared publicly; otherwise I omitted it.
+          required: true
