@@ -98,6 +98,57 @@ async function invoke(cwd: string, args: string[], input?: unknown) {
   );
 }
 
+async function invokeShell(
+  cwd: string,
+  shell: string[],
+  command: string,
+  input: unknown,
+) {
+  // Codex 0.172 command_runner::build_command uses raw_arg with an outer
+  // quote pair for CMD /C. Ordinary MSVC argv escaping is not CMD transport.
+  // Use actual Node rather than Bun's child_process implementation here.
+  const driver = `const fs=require('node:fs'),cp=require('node:child_process');
+const p=JSON.parse(fs.readFileSync(0,'utf8'));
+const cmd=process.platform==='win32'&&p.shell[0]==='cmd.exe';
+const started=performance.now();
+const r=cp.spawnSync(p.shell[0],[...p.shell.slice(1),cmd?'"'+p.command+'"':p.command],{
+cwd:p.cwd,input:JSON.stringify(p.input),encoding:'utf8',shell:false,
+windowsVerbatimArguments:cmd,timeout:11000,maxBuffer:65536});
+process.stdout.write(JSON.stringify({code:r.status,out:r.stdout||'',err:r.stderr||'',error:r.error?.message,signal:r.signal,elapsedMs:performance.now()-started}));`;
+  const driven = await collect(
+    Bun.spawn(["node", "-e", driver], {
+      cwd,
+      stdin: new Blob([JSON.stringify({ cwd, shell, command, input })]),
+      stdout: "pipe",
+      stderr: "pipe",
+    }),
+  );
+  if (driven.code !== 0)
+    throw Error(
+      `Node shell driver failed: ${JSON.stringify({ shell, ...driven })}`,
+    );
+  return JSON.parse(driven.out) as {
+    code: number | null;
+    out: string;
+    err: string;
+    error?: string;
+    signal?: string;
+    elapsedMs: number;
+  };
+}
+
+function assertShellExit(
+  shell: string[],
+  result: Awaited<ReturnType<typeof invokeShell>>,
+  code: number,
+) {
+  if (result.code !== code || result.error || result.signal)
+    throw Error(
+      `Shell execution failed: ${JSON.stringify({ shell, expectedCode: code, ...result })}`,
+    );
+  expect(result.code).toBe(code);
+}
+
 test("Codex accepts all five sources with bounded advisory protocol while Claude still rejects fork", async () => {
   const f = await fixture();
   try {
@@ -162,15 +213,8 @@ test("canonical generator encodes path data and actual supported shells preserve
             ...(process.platform === "darwin" ? [["/bin/zsh", "-lc"]] : []),
           ];
     for (const shell of shells) {
-      const p = await collect(
-        Bun.spawn([...shell, command], {
-          cwd: f.cwd,
-          stdin: new Blob([JSON.stringify(event(f.cwd, "fork"))]),
-          stdout: "pipe",
-          stderr: "pipe",
-        }),
-      );
-      expect(p.code).toBe(0);
+      const p = await invokeShell(f.cwd, shell, command, event(f.cwd, "fork"));
+      assertShellExit(shell, p, 0);
       expect(p.err).toBe("");
       expect(JSON.parse(p.out).hookSpecificOutput.additionalContext).toContain(
         "PASS;",
@@ -728,15 +772,12 @@ test("generated bootstrap bounds a stalled project-local child with its own time
       process.platform === "win32"
         ? ["cmd.exe", "/D", "/S", "/C"]
         : ["/bin/sh", "-lc"];
-    const r = await collect(
-      Bun.spawn([...shell, command], {
-        cwd: f.cwd,
-        stdin: new Blob([JSON.stringify(event(f.cwd))]),
-        stdout: "pipe",
-        stderr: "pipe",
-      }),
-    );
-    expect(r.code).toBe(2);
+    const r = await invokeShell(f.cwd, shell, command, event(f.cwd));
+    assertShellExit(shell, r, 2);
+    if (r.elapsedMs < 6500 || r.elapsedMs >= 11000)
+      throw Error(
+        `Bootstrap timeout duration failed: ${JSON.stringify({ shell, ...r })}`,
+      );
     expect(r.out).toBe("");
     expect(r.err).toContain("Handoff adapter process failed");
     expect(r.err).not.toContain(f.config);
