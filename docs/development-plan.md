@@ -28,8 +28,13 @@ metadata setup without changing source selection or filesystem policy. This is a
 small setup-clarity follow-up to the technical pilot, not evidence of a natural
 runtime defect, measured feature demand or a new contract milestone.
 
-Status: implementation milestones through 0.15 are implemented; human pilot evidence
-and later milestones remain proposed.
+0.16 implements explicit Codex lifecycle setup and a connection/
+protocol test under [ADR 0016](decisions/0016-codex-advisory-lifecycle-adapter.md).
+Source review and actual Windows shell acceptance are required release gates; no live host
+delivery or human pilot result is claimed.
+
+Status: implementation milestones through 0.16 are implemented; platform/release
+acceptance gates apply, and human pilot evidence and later milestones remain proposed.
 Research reviewed: 2026-11-24. Version labels below are targets, not release promises.
 
 ## Pilot evidence and remaining gates
@@ -47,6 +52,35 @@ and [sanitized feedback form](https://github.com/Larusajs/Handoff-Check/issues/n
 for the next consented observations. Recruitment, participant consent, human failure
 interpretation and actual measurement methods/results remain explicit evidence gates.
 Do not count additional synthetic scenarios or repeated runs as additional users.
+
+## Prioritized next-update queue
+
+The maintainer selected this order; it is a plan, not validated demand or a promise
+of release dates. Existing implemented milestones and dated pilot facts remain
+unchanged.
+
+1. **0.16, implemented:** a Codex advisory SessionStart adapter and explicit
+   connection/protocol test under [ADR 0016](decisions/0016-codex-advisory-lifecycle-adapter.md).
+   Preserve Claude compatibility and separate process tests from live host/trust
+   proof. Source/platform/artifact acceptance remains required before release.
+2. **Proposed 0.17:** explicit local-reference existence and package.json script-name
+   checks. Do not execute referenced commands or extract policy from prose.
+3. Compare Git-state-bound handoffs with section-level source bindings using pilot
+   observations before choosing either contract or changing hashing semantics.
+4. Improve baseline-change review and intentionally sanitized public reports while
+   preserving deliberate adoption and private input boundaries.
+5. Explore human-authored decision rationale, rule-maintenance and task-filtering
+   hypotheses only with concrete use cases and explicit applicability semantics.
+
+The [official Codex hook contract](https://learn.chatgpt.com/docs/hooks) informs the
+current adapter design. [Context Rot](https://arxiv.org/abs/2606.09090) motivates
+experiments in explicit configuration/reference consistency; it does not establish
+demand or outcomes for this CLI. The [resolved omi reference report](https://github.com/BasedHardware/omi/issues/7569)
+is historical evidence, fixed upstream, not a claim of an ongoing regression.
+The [open Codex worktree report](https://github.com/openai/codex/issues/60015)
+describes a specific 0.167.0 client discrepancy; do not generalize it to all clients
+or versions. Community/social reports remain qualitative signals, not prevalence
+measurements or validated feature demand.
 
 ## Product direction
 
@@ -121,7 +155,8 @@ Acceptance:
 
 Implemented under [ADR 0005](decisions/0005-local-diagnostics-and-lifecycle.md):
 read-only doctor, stdout-only snippet and Claude advisory SessionStart adapter.
-Codex/Cursor interfaces were investigated/documented; adapters are not shipped.
+At 0.5, Codex/Cursor interfaces were investigated/documented without adapters.
+The separate 0.16 Codex implementation is described above.
 Tests simulate host protocol and execute generated commands; live model-context
 delivery is not claimed. Pilot recruitment remains future work.
 

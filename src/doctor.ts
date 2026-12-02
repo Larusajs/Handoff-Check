@@ -1,6 +1,7 @@
 import { lstat, readFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import metadata from "../package.json" with { type: "json" };
+import { inspectCodexHooks } from "./codex-hooks.js";
 import {
   loadConfig,
   ProfileError,
@@ -62,11 +63,13 @@ export async function doctor(
   let parsedManifest: Manifest | undefined;
   let parsedHandoff: Handoff | undefined;
   let savedConfig: ProjectConfig | undefined;
+  let codexConfig: string | undefined;
   try {
     const loaded = await loadConfig(cwd, options.config);
     savedConfig = loaded.config;
     const config = selectProfile(loaded.config, options.profile);
     const directory = loaded.directory;
+    codexConfig = configPath;
     add(
       "SOURCE_ROOT",
       "info",
@@ -379,7 +382,30 @@ export async function doctor(
       );
     }
   }
-  if (options.host === "codex" || options.host === "cursor")
+  if (options.host === "codex") {
+    if (codexConfig) {
+      const result = await inspectCodexHooks(
+        codexConfig,
+        "any",
+        options.profile,
+        savedConfig,
+      );
+      add(
+        "CODEX_HOOK",
+        result.status === "recognized" ? "info" : "warning",
+        result.status === "recognized"
+          ? `Canonical project adapter recognized as data; require-active: ${result.policy?.requireActive ?? false}; profile: ${result.policy?.profile ?? "none"}. Package name/version is not authentication. Codex trust, fallback layers, loading and model delivery are not assessed.`
+          : `Project Codex hook ${result.status}; review hook-config output and Codex /hooks. No configured command was executed.`,
+        result.path,
+      );
+    } else
+      add(
+        "CODEX_HOOK",
+        "info",
+        "Codex hook configuration not inspected because config/profile resolution failed",
+      );
+  }
+  if (options.host === "cursor")
     add(
       "HOST_ADAPTER",
       "warning",

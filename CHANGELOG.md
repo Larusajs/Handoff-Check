@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.16.0
+
+- Add explicit Codex advisory SessionStart support and a safe command-string
+  generator for a reviewed project-local package, preserving Claude behavior.
+- Add hook-test configuration/protocol/advisory reporting, with bounded child
+  execution/output after static filesystem inspection, its own
+  versioned schema and actual invocation-cwd guard. It invokes only the current
+  adapter, never arbitrary configured commands or the project-local target.
+- Extend doctor with opt-in read-only canonical Codex hook recognition; trust,
+  effective host loading and live model-context delivery remain unproven.
+- Record the prioritized hypothesis queue without claiming validated demand.
+
 ## 0.15.1
 
 - Add informational SOURCE_ROOT to doctor after configuration/profile resolution,

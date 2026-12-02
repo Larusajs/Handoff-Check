@@ -6,8 +6,8 @@ calls, source fetches, API keys or transcript access.
 ## Diagnose the intended repository/worktree root
 
 ```sh
-npx handoff-check@0.15.1 doctor --format json
-npx handoff-check@0.15.1 doctor --host claude
+npx handoff-check@0.16.0 doctor --format json
+npx handoff-check@0.16.0 doctor --host claude
 ```
 
 Doctor reports resolved input paths/versions, managed integrations/pins and
@@ -32,10 +32,10 @@ source inspection is explicitly selected. No extra source discovery is performed
 
 1. Initialize/review inputs and deliberately adopt a content-aware baseline.
 2. Install the exact package in the consuming project. For npm:
-   `npm install --save-dev --save-exact handoff-check@0.15.1`. Installation uses
+   `npm install --save-dev --save-exact handoff-check@0.16.0`. Installation uses
    the registry; the hook later uses only this local package. Temporary npx caches
    and global installs do not meet that prerequisite.
-3. Run `npx handoff-check@0.15.1 hook-config --host claude` and inspect the JSON.
+3. Run `npx handoff-check@0.16.0 hook-config --host claude` and inspect the JSON.
 4. In an editor, merge the returned SessionStart entries into the existing
    `.claude/settings.json` hooks object. Preserve other events, handlers,
    permissions and settings. Do not replace the whole file or blindly redirect
@@ -48,7 +48,8 @@ Use a current Claude Code version supporting that interface. Each path is a
 separate argument, including paths with spaces/metacharacters. Every linked
 worktree needs its own local package/config and correct host project root.
 Payload cwd must canonicalize inside the explicit config directory; subdirectories
-are allowed, other worktrees are rejected. No upward discovery occurs.
+are allowed, including nested worktrees; outside directories are rejected. This
+is directory containment, not Git worktree identity. No upward discovery occurs.
 
 The adapter requires v2/v3/v4 content tracking and uses the current clock. Generate
 with `hook-config --host claude --require-active` only when explicitly requiring
@@ -59,17 +60,98 @@ means a host response was produced, not necessarily verification passed. Malform
 events/timeouts return 2; SessionStart errors do not block work. Descriptions/source
 text are not injected as instructions. Re-run verify for full findings.
 
+## Opt in to Codex SessionStart
+
+The investigated host protocol is codex-cli 0.172.0. Install and review the exact
+project-local handoff-check@0.16.0 package first. Select an absolute config path
+whose parent is the intended project root; its local package must be at
+node_modules/handoff-check beneath that root.
+
+```sh
+npx handoff-check@0.16.0 hook-config --host codex --config /absolute/project/.handoff-check.json
+npx handoff-check@0.16.0 doctor --host codex --config /absolute/project/.handoff-check.json
+npx handoff-check@0.16.0 hook-test --host codex --config /absolute/project/.handoff-check.json --source startup --format json
+```
+
+Use your actual absolute path, not the example. Generation prints JSON only.
+Review the description and command, then merge its SessionStart entry into the
+project's .codex/hooks.json while preserving unrelated hooks. Do not redirect onto
+an existing settings/config file. Open Codex /hooks and review/trust the exact
+definition yourself; generation and doctor never change host trust or settings.
+
+Codex uses a command string, unlike the existing Claude exec/args snippet. The
+generated command contains fixed ASCII Node code and bounded base64 JSON argument
+data. Paths never become shell code; decoding uses no eval. Node must be on the
+host PATH. POSIX sh/bash/zsh and Windows cmd.exe/PowerShell execution are acceptance
+targets; arbitrary custom shells are not certified. No shell is reconfigured.
+Commands exceeding 7000 characters are rejected. The bootstrap has a seven-second
+child timeout, the adapter retains its five-second bound and two-second/64 KiB
+stdin limit, and the host handler timeout is ten seconds. Signals and descendant
+cleanup remain platform/host dependent.
+
+Sources startup/resume/clear/compact/fork are advisory only. The current verifier,
+content-aware baseline, optional --require-active and --profile policies are reused.
+Transcript paths and other event metadata are never opened. A valid hook response
+uses transport exit 0 even when the advisory reports FAIL or NOT VERIFIED; malformed
+events/foreign cwd/timeouts use transport error 2. No source/reference fetch,
+baseline refresh, relationship inference or action authorization is added.
+
+Each linked worktree needs its own reviewed config/local package/snippet. Codex can
+inherit hook definitions from the main checkout; an absolute main-checkout config
+must not silently verify a different worktree. Hook and hook-test use actual event/
+invocation cwd and reject an outside canonical cwd. Subdirectories are supported.
+There is no parent/Git-root discovery or implicit relocation.
+
+### What hook-test establishes
+
+The [hook-test v1 result](../schemas/hook-test.v1.schema.json) separates static
+configuration, adapter protocol and advisory outcomes. It executes only the
+CURRENT package's known adapter entrypoint, with fixed argv and shell false, from
+actual invocation cwd. It never executes a configured command string or project-local
+CLI. Name/version/file checks on that separate local dependency are compatibility
+checks, not authentication; users must review their installation.
+
+- connected/exit 0 means canonical project wiring and adapter protocol passed.
+  It does not mean verification passed: inspect advisory pass/empty/mismatch/invalid
+  and the unchanged bounded response context, then run verify before acting.
+- attention/exit 1 means the owned adapter protocol worked but project hook wiring
+  is missing, unreadable, malformed or unrecognized.
+- invalid/exit 2 means invalid invocation or failed/timed-out/bounded protocol.
+  No advisory result is fabricated for a failed protocol.
+
+The synthetic event defaults to startup; --source can select any of the five
+sources. It includes null transcript metadata and uses the actual invocation cwd.
+It does not launch Codex or call a model/network. Doctor reads only bounded project
+.codex/hooks.json data for --host codex, recognizes canonical handler shapes and
+reports configured profile/nonempty policy without executing commands. Other
+execution-affecting overrides are unrecognized.
+
+The seven-second protocol deadline bounds child execution, not the preceding
+static filesystem inspection; operating-system reads can stall on an unavailable
+filesystem. The canonical cwd guard accepts descendants of the config directory,
+including nested Git worktrees. It rejects paths outside that directory and does
+not establish Git worktree identity.
+
+Neither test nor recognition proves effective host loading/trust, absence of other
+matching layers, or model-context delivery. Codex can run duplicate matching hooks,
+and user/managed controls can disable them. Confirm live delivery separately in the
+host. Do not bypass trust or assume a connection result is an enforcement boundary.
+
 ## Host capabilities
 
-| Host            | CLI | Skill                  | Lifecycle adapter in 0.5                  | Limits                                                                                |
-| --------------- | --- | ---------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------- |
-| Claude Code     | Yes | Yes                    | SessionStart startup/resume/clear/compact | Advisory; fork/action-blocking hooks not provided. Confirm host loading manually.     |
-| Codex           | Yes | Yes                    | Not shipped                               | Hooks/trust/worktree interfaces documented, but no adapter certified in this release. |
-| Cursor          | Yes | No dedicated installer | Not shipped                               | Own hooks/third-party compatibility exist; not certified here.                        |
-| Other agents/CI | Yes | Manual portable use    | Not shipped                               | Invoke CLI explicitly and preserve exit codes.                                        |
+| Host            | CLI | Skill                  | Lifecycle adapter                         | Limits                                                                            |
+| --------------- | --- | ---------------------- | ----------------------------------------- | --------------------------------------------------------------------------------- |
+| Claude Code     | Yes | Yes                    | SessionStart startup/resume/clear/compact | Advisory; fork/action-blocking hooks not provided. Confirm host loading manually. |
+| Codex           | Yes | Yes                    | Advisory SessionStart, five sources       | Protocol tests do not prove live host trust/loading/model delivery.               |
+| Cursor          | Yes | No dedicated installer | Not shipped                               | Own hooks/third-party compatibility exist; not certified here.                    |
+| Other agents/CI | Yes | Manual portable use    | Not shipped                               | Invoke CLI explicitly and preserve exit codes.                                    |
 
-Reviewed 2026-11-25: [Claude](https://code.claude.com/docs/en/hooks),
-[Codex](https://learn.chatgpt.com/docs/hooks), [Cursor](https://cursor.com/docs/hooks).
+Codex protocol review on 2026-12-02 targeted codex-cli 0.172.0 using the
+[official hooks guide](https://learn.chatgpt.com/docs/hooks) and its
+[versioned SessionStart implementation](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/hooks/src/events/session_start.rs).
+Claude retains existing behavior with regression and published-byte compatibility
+tests. Cursor remains unshipped; its historical interface investigation is not a
+fresh compatibility certification.
 Tests exercise protocol fixtures and generated Node commands. Live host/model
 context delivery is a separate check, not implied by fixture tests. Host/user/
 enterprise policies can disable hooks or require review.
@@ -110,11 +192,14 @@ approval controls.
   than replacing the hook with an unpinned network download.
 - NOT VERIFIED: run doctor and verify; fix inputs without refreshing a baseline
   merely to hide findings.
-- No context: inspect /hooks, disabled/managed settings, Node availability,
-  exec-form support and CLAUDE_PROJECT_DIR for this worktree.
-- Wrong event/cwd: use the generated matcher/config. Fork/other events need explicit
-  verification in this release.
+- No context: inspect /hooks, host controls and Node availability. For Claude,
+  check exec-form support and CLAUDE_PROJECT_DIR; for Codex, review the exact
+  command-string definition and trust state.
+- Wrong event/cwd: use the generated matcher/config. Claude fork requires explicit
+  verification; Codex supports fork. Events outside each host's supported
+  SessionStart sources require explicit verification.
 - Input/output limits: envelopes are capped at 64 KiB/2 seconds; the whole check
-  has a 5-second watchdog. Truncation directs you to complete verify findings.
+  adapter has a 5-second watchdog. This is not an end-to-end hook-test deadline.
+  Truncation directs you to complete verify findings.
 
 See [ADR 0005](decisions/0005-local-diagnostics-and-lifecycle.md) for exact contracts.

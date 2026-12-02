@@ -20,7 +20,8 @@ See [project/profile/report guide](project-context.md).
 
 Implemented in 0.5.0: read-only doctor, opt-in Claude advisory SessionStart adapter
 and configuration snippet, host matrix and critical-action recipes.
-See [lifecycle setup](lifecycle.md). Codex/Cursor adapters remain unshipped.
+See [lifecycle setup](lifecycle.md). The 0.16 implementation adds explicit Codex
+SessionStart generation and a separate connection/protocol test; Cursor uses the CLI/skill.
 
 See the [development plan](development-plan.md) for research evidence, proposed
 milestones, dependencies, pilot validation, and acceptance criteria.

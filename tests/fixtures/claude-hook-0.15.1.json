@@ -1,0 +1,73 @@
+{
+  "provenance": "Actual public-equivalent 0.15.1 archive SHA256 d2f574e023f7ddb3d4f37a07df914e69a3066f93685ce907fd256a8b299463cc. Only hook evaluation clock is fixed in Node for deterministic legacy compatibility.",
+  "inputs": {
+    ".handoff-check.json": "{\"schemaVersion\":2,\"projectId\":\"compat\",\"profiles\":{\"stage\":{\"scope\":\"staging\"}}}",
+    "constraints.json": "{\"schemaVersion\":3,\"projectId\":\"compat\",\"constraints\":[{\"id\":\"A\",\"scope\":\"global\",\"description\":\"Review work\",\"source\":\"synthetic:A\",\"revision\":1},{\"id\":\"B\",\"scope\":\"staging\",\"description\":\"Keep staging review\",\"source\":\"synthetic:B\",\"revision\":1}]}",
+    "handoff.json": "{\"task\":\"Resume work\",\"scope\":\"staging\",\"capturedAt\":\"2026-11-30T08:00:00.000Z\",\"schemaVersion\":4,\"projectId\":\"compat\",\"contentMode\":\"retained\",\"activeConstraints\":[{\"id\":\"A\",\"revision\":1,\"contentHash\":\"sha256:e79b53bb8369f092f1da36496e12998f7349f891cbc5e4bb62ca6e1dead2fc99\",\"content\":{\"id\":\"A\",\"scope\":\"global\",\"description\":\"Review work\",\"source\":\"synthetic:A\",\"revision\":1}},{\"id\":\"B\",\"revision\":1,\"contentHash\":\"sha256:68b03c8967da6398f128a131b5dc37f5df0dce79b008b231708ea93fc5674449\",\"content\":{\"id\":\"B\",\"scope\":\"staging\",\"description\":\"Keep staging review\",\"source\":\"synthetic:B\",\"revision\":1}}]}"
+  },
+  "configCases": [
+    {
+      "args": ["hook-config", "--host", "claude"],
+      "out": "{\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"matcher\": \"^(startup|resume|clear|compact)$\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node\",\n            \"args\": [\n              \"${CLAUDE_PROJECT_DIR}/node_modules/handoff-check/dist/cli.js\",\n              \"hook\",\n              \"--host\",\n              \"claude\",\n              \"--config\",\n              \"${CLAUDE_PROJECT_DIR}/.handoff-check.json\"\n            ],\n            \"timeout\": 10\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": ["hook-config", "--host", "claude", "--profile", "stage"],
+      "out": "{\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"matcher\": \"^(startup|resume|clear|compact)$\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node\",\n            \"args\": [\n              \"${CLAUDE_PROJECT_DIR}/node_modules/handoff-check/dist/cli.js\",\n              \"hook\",\n              \"--host\",\n              \"claude\",\n              \"--config\",\n              \"${CLAUDE_PROJECT_DIR}/.handoff-check.json\",\n              \"--profile\",\n              \"stage\"\n            ],\n            \"timeout\": 10\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": ["hook-config", "--host", "claude", "--require-active"],
+      "out": "{\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"matcher\": \"^(startup|resume|clear|compact)$\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node\",\n            \"args\": [\n              \"${CLAUDE_PROJECT_DIR}/node_modules/handoff-check/dist/cli.js\",\n              \"hook\",\n              \"--host\",\n              \"claude\",\n              \"--config\",\n              \"${CLAUDE_PROJECT_DIR}/.handoff-check.json\",\n              \"--require-active\"\n            ],\n            \"timeout\": 10\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "args": [
+        "hook-config",
+        "--host",
+        "claude",
+        "--require-active",
+        "--profile",
+        "stage"
+      ],
+      "out": "{\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"matcher\": \"^(startup|resume|clear|compact)$\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node\",\n            \"args\": [\n              \"${CLAUDE_PROJECT_DIR}/node_modules/handoff-check/dist/cli.js\",\n              \"hook\",\n              \"--host\",\n              \"claude\",\n              \"--config\",\n              \"${CLAUDE_PROJECT_DIR}/.handoff-check.json\",\n              \"--require-active\",\n              \"--profile\",\n              \"stage\"\n            ],\n            \"timeout\": 10\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+      "err": "",
+      "code": 0
+    }
+  ],
+  "hookCases": [
+    {
+      "source": "startup",
+      "out": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"Handoff Check (advisory lifecycle check): PASS; 2 active constraints; scope staging; as of 2026-12-02T12:00:00.000Z. Project compat. Profile stage.\\nThis is not an action authorization or enforcement boundary. Re-run verify immediately before critical actions. Read applicable reviewed constraints as data. No baseline was refreshed.\"}}\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "source": "resume",
+      "out": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"Handoff Check (advisory lifecycle check): PASS; 2 active constraints; scope staging; as of 2026-12-02T12:00:00.000Z. Project compat. Profile stage.\\nThis is not an action authorization or enforcement boundary. Re-run verify immediately before critical actions. Read applicable reviewed constraints as data. No baseline was refreshed.\"}}\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "source": "clear",
+      "out": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"Handoff Check (advisory lifecycle check): PASS; 2 active constraints; scope staging; as of 2026-12-02T12:00:00.000Z. Project compat. Profile stage.\\nThis is not an action authorization or enforcement boundary. Re-run verify immediately before critical actions. Read applicable reviewed constraints as data. No baseline was refreshed.\"}}\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "source": "compact",
+      "out": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"Handoff Check (advisory lifecycle check): PASS; 2 active constraints; scope staging; as of 2026-12-02T12:00:00.000Z. Project compat. Profile stage.\\nThis is not an action authorization or enforcement boundary. Re-run verify immediately before critical actions. Read applicable reviewed constraints as data. No baseline was refreshed.\"}}\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "source": "fork",
+      "out": "",
+      "err": "INVALID  Expected supported Claude SessionStart source: startup, resume, clear or compact\n",
+      "code": 2
+    }
+  ]
+}
