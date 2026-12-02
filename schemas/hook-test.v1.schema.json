@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Larusajs/Handoff-Check/schemas/hook-test.v1.schema.json",
+  "title": "Codex adapter connection and protocol test v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "hook-test"
+    },
+    "host": {
+      "const": "codex"
+    },
+    "source": {
+      "enum": ["startup", "resume", "clear", "compact", "fork"]
+    },
+    "status": {
+      "enum": ["connected", "attention", "invalid"]
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": ["recognized", "missing", "unrecognized", "invalid"]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "error": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "requireActive": {
+              "type": "boolean"
+            },
+            "profile": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])"
+            }
+          },
+          "required": ["requireActive"]
+        }
+      },
+      "required": ["status", "path"],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "recognized"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": ["policy"],
+            "type": "object"
+          },
+          "else": {
+            "not": {
+              "required": ["policy"]
+            },
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "protocol": {
+      "enum": ["passed", "invalid"]
+    },
+    "advisory": {
+      "enum": ["pass", "empty", "mismatch", "invalid"]
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hookSpecificOutput": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hookEventName": {
+              "const": "SessionStart"
+            },
+            "additionalContext": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16384
+            }
+          },
+          "required": ["hookEventName", "additionalContext"]
+        }
+      },
+      "required": ["hookSpecificOutput"]
+    },
+    "error": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "notice": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "host",
+    "source",
+    "status",
+    "configuration",
+    "protocol",
+    "notice"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "protocol": {
+            "const": "passed"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "required": ["advisory", "response"],
+        "not": {
+          "required": ["error"],
+          "type": "object"
+        },
+        "type": "object"
+      },
+      "else": {
+        "required": ["error"],
+        "not": {
+          "anyOf": [
+            {
+              "required": ["advisory"],
+              "type": "object"
+            },
+            {
+              "required": ["response"],
+              "type": "object"
+            }
+          ]
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "connected"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "protocol": {
+            "const": "passed"
+          },
+          "configuration": {
+            "properties": {
+              "status": {
+                "const": "recognized"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "attention"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "protocol": {
+            "const": "passed"
+          },
+          "configuration": {
+            "properties": {
+              "status": {
+                "enum": ["missing", "unrecognized", "invalid"]
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "invalid"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "protocol": {
+            "const": "invalid"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -134,6 +134,7 @@ export async function lifecycleHook(
   configPath: string,
   requireActive = false,
   profile?: string,
+  host: "claude" | "codex" = "claude",
 ) {
   if (!input || typeof input !== "object" || Array.isArray(input))
     throw new InputError("Hook event must be an object");
@@ -141,10 +142,18 @@ export async function lifecycleHook(
   if (
     event.hook_event_name !== "SessionStart" ||
     typeof event.source !== "string" ||
-    !["startup", "resume", "clear", "compact"].includes(event.source)
+    ![
+      "startup",
+      "resume",
+      "clear",
+      "compact",
+      ...(host === "codex" ? ["fork"] : []),
+    ].includes(event.source)
   )
     throw new InputError(
-      "Expected supported Claude SessionStart source: startup, resume, clear or compact",
+      host === "codex"
+        ? "Expected supported Codex SessionStart source: startup, resume, clear, compact or fork"
+        : "Expected supported Claude SessionStart source: startup, resume, clear or compact",
     );
   if (
     typeof event.cwd !== "string" ||

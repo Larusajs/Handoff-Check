@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 import { type FileHandle, open } from "node:fs/promises";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import metadata from "../package.json" with { type: "json" };
 import { checkCommand } from "./check-cli.js";
+import { codexHookConfig, codexHookTest } from "./codex-hooks.js";
 import { loadConfig, readJsonRecord, selectProfile } from "./config.js";
 import { diffSnapshots, diffText } from "./diff.js";
 import { doctor } from "./doctor.js";
@@ -47,8 +49,9 @@ Usage: handoff-check verify --scope <scope> [options]
        handoff-check snapshot --task <task> [--output <new-file>] [options]
        handoff-check explain --scope <scope> [options]
        handoff-check doctor [--host claude|codex|cursor] [--format text|json]
-       handoff-check hook-config --host claude [--require-active]
-       handoff-check hook --host claude --config <absolute-path> [--require-active]
+       handoff-check hook-config --host claude|codex [--config <absolute-path>] [--require-active]
+       handoff-check hook --host claude|codex --config <absolute-path> [--require-active]
+       handoff-check hook-test --host codex --config <absolute-path> [--source startup] [--format text|json]
 
 Options:
   --relations <path>    check/run/relations: registry; relations-record: plan, cwd relative
@@ -74,7 +77,8 @@ Options:
   --include-content    snapshot: retain old rule text in unbound v3/bound v4 (opt-in)
   --format text|json|markdown  Markdown: verify/explain/diff/review/source-check (default: text)
   --agent <agent>      init: codex, claude, both (default), or none
-  --host <host>        doctor: integration target; hook/hook-config: claude
+  --source <event>      hook-test synthetic source: startup/resume/clear/compact/fork
+  --host <host>        doctor: integration target; hook/hook-config: claude|codex; hook-test: codex
   --dry-run            init/setup: preview proposed files without writes
   --ci                 init: also create a pinned GitHub Actions check
   --version            Show package version
@@ -134,6 +138,7 @@ async function main(): Promise<number> {
         sources: { type: "string" },
         bindings: { type: "string" },
         relations: { type: "string" },
+        source: { type: "string" },
       },
     });
     format = values.format;
@@ -160,6 +165,7 @@ async function main(): Promise<number> {
         "doctor",
         "hook",
         "hook-config",
+        "hook-test",
         "diff",
         "setup",
         "run",
@@ -170,10 +176,12 @@ async function main(): Promise<number> {
       ].includes(positionals[0] ?? "")
     )
       throw new InputError(
-        "Expected command: verify, check, snapshot, explain, init, setup, diff, run, review, review-record, source-check, source-record, relations, relations-record, doctor, hook or hook-config (use --help for usage)",
+        "Expected command: verify, check, snapshot, explain, init, setup, diff, run, review, review-record, source-check, source-record, relations, relations-record, doctor, hook or hook-config, hook-test (use --help for usage)",
       );
     const cwd = process.cwd();
     const command = positionals[0];
+    if (values.source !== undefined && command !== "hook-test")
+      throw new InputError("--source is only supported by hook-test");
     if (command === "relations" || command === "relations-record") {
       const allowed = [
         "config",
@@ -366,7 +374,9 @@ async function main(): Promise<number> {
       throw new InputError("--git-context requires --report");
     if (values.report && format === "text")
       throw new InputError("--report requires --format json or markdown");
-    if (["doctor", "hook", "hook-config"].includes(command ?? "")) {
+    if (
+      ["doctor", "hook", "hook-config", "hook-test"].includes(command ?? "")
+    ) {
       const allowed =
         command === "doctor"
           ? [
@@ -378,9 +388,23 @@ async function main(): Promise<number> {
               "format",
               "profile",
             ]
-          : command === "hook"
-            ? ["host", "config", "require-active", "profile"]
-            : ["host", "require-active", "profile"];
+          : command === "hook-test"
+            ? [
+                "host",
+                "config",
+                "require-active",
+                "profile",
+                "source",
+                "format",
+              ]
+            : command === "hook"
+              ? ["host", "config", "require-active", "profile"]
+              : [
+                  "host",
+                  "require-active",
+                  "profile",
+                  ...(values.host === "codex" ? ["config"] : []),
+                ];
       for (const key of Object.keys(values)) {
         if (
           key === "format" &&
@@ -414,13 +438,43 @@ async function main(): Promise<number> {
         }
         return result.status === "healthy" ? 0 : 1;
       }
-      if (values.host !== "claude")
+      if (values.host !== "claude" && values.host !== "codex")
         throw new InputError(
-          "hook and hook-config require --host claude; other host adapters are not shipped",
+          "hook and hook-config require --host claude or codex",
         );
-      if (command === "hook-config") {
+      if (command === "hook-test") {
+        if (values.host !== "codex" || !values.config)
+          throw new InputError(
+            "hook-test requires --host codex --config <absolute-path>",
+          );
+        if (format === "markdown")
+          throw new InputError("hook-test supports text or json");
+        const result = await codexHookTest(
+          cwd,
+          values.config,
+          fileURLToPath(import.meta.url),
+          values["require-active"] ?? false,
+          values.profile,
+          values.source,
+        );
         process.stdout.write(
-          `${JSON.stringify(hookConfig(values.host, values["require-active"] ?? false, values.profile), null, 2)}\n`,
+          format === "json"
+            ? `${JSON.stringify(result, null, 2)}\n`
+            : `HOOK CONNECTION ${result.status.toUpperCase()} (configuration/protocol only) | protocol ${result.protocol} | configuration ${result.configuration.status} | advisory ${result.advisory ?? "unavailable"}\n${terminalText(result.response?.hookSpecificOutput.additionalContext ?? result.error ?? "")}\n${result.notice}\n`,
+        );
+        return result.status === "invalid"
+          ? 2
+          : result.status === "attention"
+            ? 1
+            : 0;
+      }
+      if (command === "hook-config") {
+        if (values.host === "codex" && !values.config)
+          throw new InputError(
+            "Codex hook-config requires --config <absolute-path>",
+          );
+        process.stdout.write(
+          `${JSON.stringify(values.host === "codex" ? await codexHookConfig(values.config ?? "", values["require-active"] ?? false, values.profile) : hookConfig(values.host, values["require-active"] ?? false, values.profile), null, 2)}\n`,
         );
         return 0;
       }
@@ -440,6 +494,7 @@ async function main(): Promise<number> {
           values.config,
           values["require-active"] ?? false,
           values.profile,
+          values.host,
         );
         process.stdout.write(`${JSON.stringify(result)}\n`);
         return 0;
@@ -450,7 +505,7 @@ async function main(): Promise<number> {
     }
     if (values.host !== undefined)
       throw new InputError(
-        "--host is only supported by doctor, hook and hook-config",
+        "--host is only supported by doctor, hook, hook-config and hook-test",
       );
     if (format === "markdown" && command !== "verify" && command !== "explain")
       throw new InputError(
