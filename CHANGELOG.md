@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.1
+
+- Add informational SOURCE_ROOT to doctor after configuration/profile resolution,
+  showing the lexical directory used for source bindings. Metadata overrides do
+  not relocate it; doctor does not inspect source files.
+- Preserve doctor status/exit policy and top-level shape, with no new reads or
+  source discovery. Invalid configuration does not claim a resolved root.
+- Clarify source-root diagnostics and align current usage/release-guide pins.
+
 ## 0.15.0
 
 - Add check --report with JSON/Markdown reproducibility metadata, retaining the

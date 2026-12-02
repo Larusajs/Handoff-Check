@@ -3,8 +3,8 @@
 With an existing reviewed configuration and Node.js 22+, run:
 
 ```sh
-npx handoff-check@0.15.0 check --profile production
-npx handoff-check@0.15.0 check --profile production --registry rules.review.json --sources sources.json --format json
+npx handoff-check@0.15.1 check --profile production
+npx handoff-check@0.15.1 check --profile production --registry rules.review.json --sources sources.json --format json
 ```
 
 Choose an explicitly configured profile, or use --scope with optional
@@ -79,8 +79,8 @@ observations are not atomic. There is no guaranteed timeout for stuck OS I/O.
 ## Exact metadata identities with --report
 
 ```sh
-npx handoff-check@0.15.0 check --profile production --report --format json
-npx handoff-check@0.15.0 check --profile production --relations relationships.json --report --format markdown
+npx handoff-check@0.15.1 check --profile production --report --format json
+npx handoff-check@0.15.1 check --profile production --relations relationships.json --report --format markdown
 ```
 
 --report requires explicit JSON or Markdown format; text/default format is rejected

@@ -67,6 +67,12 @@ export async function doctor(
     savedConfig = loaded.config;
     const config = selectProfile(loaded.config, options.profile);
     const directory = loaded.directory;
+    add(
+      "SOURCE_ROOT",
+      "info",
+      "Source bindings resolve from this directory; metadata path overrides do not relocate it. No source files were inspected.",
+      directory,
+    );
     projectId = config.projectId;
     try {
       await stat(configPath);

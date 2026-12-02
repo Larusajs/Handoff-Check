@@ -6,8 +6,8 @@ calls, source fetches, API keys or transcript access.
 ## Diagnose the intended repository/worktree root
 
 ```sh
-npx handoff-check@0.15.0 doctor --format json
-npx handoff-check@0.15.0 doctor --host claude
+npx handoff-check@0.15.1 doctor --format json
+npx handoff-check@0.15.1 doctor --host claude
 ```
 
 Doctor reports resolved input paths/versions, managed integrations/pins and
@@ -18,14 +18,24 @@ ran. Empty starters get a coverage warning. Older pins/skills need explicit revi
 init still refuses conflicting integrations. Custom, user/global/local/enterprise
 host settings and effective trust are not comprehensively inspected.
 
+Since 0.15.1, informational SOURCE_ROOT shows the lexical source-binding root after
+configuration/profile selection: the config directory, or cwd with an absent
+implicit config. External manifest/handoff overrides do not relocate it. A config
+file symlink does not change the reported lexical directory to its target's parent.
+Invalid configuration/profile resolution does not claim a root; missing inputs can
+still leave the root known. The info diagnostic adds no attention or exit failure.
+Doctor inspects no bound source files and does not canonicalize this root or prove
+containment. The source adapter applies its existing filesystem checks only when
+source inspection is explicitly selected. No extra source discovery is performed.
+
 ## Opt in to Claude Code lifecycle checks
 
 1. Initialize/review inputs and deliberately adopt a content-aware baseline.
 2. Install the exact package in the consuming project. For npm:
-   `npm install --save-dev --save-exact handoff-check@0.15.0`. Installation uses
+   `npm install --save-dev --save-exact handoff-check@0.15.1`. Installation uses
    the registry; the hook later uses only this local package. Temporary npx caches
    and global installs do not meet that prerequisite.
-3. Run `npx handoff-check@0.15.0 hook-config --host claude` and inspect the JSON.
+3. Run `npx handoff-check@0.15.1 hook-config --host claude` and inspect the JSON.
 4. In an editor, merge the returned SessionStart entries into the existing
    `.claude/settings.json` hooks object. Preserve other events, handlers,
    permissions and settings. Do not replace the whole file or blindly redirect

@@ -19,7 +19,7 @@ A separate plan names edges and endpoint IDs:
 After reviewing that declaration:
 
 ```sh
-npx handoff-check@0.15.0 relations-record --config .handoff-check.json --relations plan.json --output relationships.next.json
+npx handoff-check@0.15.1 relations-record --config .handoff-check.json --relations plan.json --output relationships.next.json
 ```
 
 Every endpoint must exist anywhere in the manifest. Capture is project-wide:
@@ -38,8 +38,8 @@ An empty plan may create an empty record, but provides no checked edge coverage.
 ## Evaluate explicitly
 
 ```sh
-npx handoff-check@0.15.0 relations --profile stage --relations relationships.next.json --format json
-npx handoff-check@0.15.0 relations --profile stage --relations relationships.next.json --format markdown
+npx handoff-check@0.15.1 relations --profile stage --relations relationships.next.json --format json
+npx handoff-check@0.15.1 relations --profile stage --relations relationships.next.json --format markdown
 ```
 
 The metadata path is explicit and cwd-relative. Configured manifest paths resolve
@@ -105,8 +105,8 @@ Check/run load it only with explicit --relations; no command silently gains a ga
 With an existing reviewed handoff and registry:
 
 ```sh
-npx handoff-check@0.15.0 check --profile stage --relations relationships.next.json --format json
-npx handoff-check@0.15.0 run --profile stage --relations relationships.next.json -- node scripts/preflight.js
+npx handoff-check@0.15.1 check --profile stage --relations relationships.next.json --format json
+npx handoff-check@0.15.1 run --profile stage --relations relationships.next.json -- node scripts/preflight.js
 ```
 
 Relationship-only selection still verifies content and requires a nonempty active
@@ -129,7 +129,7 @@ See [command limits](verified-commands.md); reads and launch remain non-atomic.
 ## Synthetic example
 
 ```sh
-npx handoff-check@0.15.0 relations --config examples/relationships/config.json --profile stage --relations examples/relationships/registry.json --as-of 2026-11-30T08:00:00Z --format json
+npx handoff-check@0.15.1 relations --config examples/relationships/config.json --profile stage --relations examples/relationships/registry.json --as-of 2026-11-30T08:00:00Z --format json
 ```
 
 Expect satisfied/exit 0. At 2026-12-01T08:00:00Z, B expires exactly and A requires
