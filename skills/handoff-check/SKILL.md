@@ -135,8 +135,20 @@ it while preserving existing settings and install the reviewed project-local
 package. Never redirect it over settings. Hook exit 0 is advisory transport
 success and may contain FAIL or NOT VERIFIED. Re-run verify for details and
 immediately before critical actions; startup context is not authorization or a
-blocking guarantee. Codex/Cursor adapters are not shipped in 0.5; invoke the CLI
-explicitly there.
+blocking guarantee.
+
+For explicitly requested Codex lifecycle setup, use `hook-config --host codex
+--config <absolute-path>` after reviewing the current project-local package.
+Manually merge the generated snippet into `.codex/hooks.json`, preserving existing
+hooks, and review/trust it in Codex. Never bypass host trust. Use `hook-test --host
+codex --config <absolute-path> --format json` from the intended checkout to inspect
+configuration, protocol and advisory separately. Connected/exit 0 can still carry
+mismatch or invalid advisory results; it does not prove live host loading or model
+delivery. The test executes the current CLI, never configured commands or the
+separate project-local target. Canonical cwd containment accepts descendants,
+including nested worktrees, and does not prove Git identity. See the packaged
+lifecycle guide for shell support, timing limits and manual setup. Cursor uses
+the CLI/skill explicitly.
 
 ## Explicit project and environment context
 
