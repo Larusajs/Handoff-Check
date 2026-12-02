@@ -22,6 +22,12 @@ Record unresolved limitations and distinguish measured facts from opinions.
 
 ## Keep the source root explicit
 
+In 0.15.1+, doctor includes informational SOURCE_ROOT in text/JSON after valid
+configuration/profile resolution. Use it to inspect the lexical root before source
+checks; doctor does not inspect bound source files or establish canonical containment.
+Invalid config does not produce a claimed root. Existing attention/exit policy is
+unchanged, so this informational line alone does not make doctor fail.
+
 Source bindings resolve from the configuration directory, or cwd when there is no
 config. Moving --constraints or --handoff to temporary metadata does not move that
 root. A temporary config therefore inspects source paths beneath its temporary

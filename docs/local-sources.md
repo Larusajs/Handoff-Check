@@ -27,7 +27,7 @@ known inactive/out-of-scope bindings are ignored without reading their files.
 After reviewing the current rules and those files, run:
 
 ```sh
-npx handoff-check@0.15.0 source-record --profile production --bindings source-bindings.json --output sources.next.json
+npx handoff-check@0.15.1 source-record --profile production --bindings source-bindings.json --output sources.next.json
 ```
 
 Choose the intended configured profile. The plan path is relative to cwd; each
@@ -36,6 +36,11 @@ implicit default/no config. `--constraints` can select a manifest elsewhere but
 does not move that source root. `--config` and explicit profiles follow existing
 selection rules; profiles reject scope/manifest overrides. Neither new command
 reads a handoff or infers paths from manifest source text/URLs.
+
+Use `npx handoff-check@0.15.1 doctor --format json` to see informational SOURCE_ROOT
+after successful config/profile selection. This is the lexical source-binding root,
+not a source inspection or canonical/containment check. Metadata overrides do not
+move it; explicitly choosing an external config uses that config's directory.
 
 Capture freezes one evaluation time and writes only references, relative paths,
 file hashes and capturedAt, not source text. Without `--output` it prints JSON.
@@ -53,9 +58,9 @@ directory creation or refresh. Do not capture again merely to clear a finding.
 ## Check an explicit registry
 
 ```sh
-npx handoff-check@0.15.0 source-check --profile production --sources sources.next.json
-npx handoff-check@0.15.0 source-check --profile production --sources sources.next.json --format json
-npx handoff-check@0.15.0 source-check --profile production --sources sources.next.json --format markdown
+npx handoff-check@0.15.1 source-check --profile production --sources sources.next.json
+npx handoff-check@0.15.1 source-check --profile production --sources sources.next.json --format json
+npx handoff-check@0.15.1 source-check --profile production --sources sources.next.json --format markdown
 ```
 
 `--sources` is required and resolves from cwd. Each active rule first compares
@@ -148,7 +153,7 @@ A new source record does not clear a CHANGED handoff or stale review record.
 From a checkout, without creating any handoff:
 
 ```sh
-npx handoff-check@0.15.0 source-check --config examples/local-sources/config.json --profile stage --sources examples/local-sources/sources.json --as-of 2026-11-27T08:00:00Z --format json
+npx handoff-check@0.15.1 source-check --config examples/local-sources/config.json --profile stage --sources examples/local-sources/sources.json --as-of 2026-11-27T08:00:00Z --format json
 ```
 
 Expect unchanged/exit 0 for two active rules sharing policy.md. In a disposable

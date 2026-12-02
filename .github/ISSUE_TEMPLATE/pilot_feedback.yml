@@ -16,7 +16,7 @@ body:
     id: version
     attributes:
       label: Tool version and installation method
-      placeholder: "0.15.0 via pinned npx; Node.js version and OS"
+      placeholder: "0.15.1 via pinned npx; Node.js version and OS"
     validations:
       required: true
   - type: dropdown

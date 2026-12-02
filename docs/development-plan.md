@@ -23,6 +23,11 @@ reports and command policies.
 in [ADR 0015](decisions/0015-combined-check-reproducibility-reports.md). Exact-byte
 identities do not authenticate inputs or retain missing contents for replay.
 
+0.15.1 adds an informational doctor source-root diagnostic to clarify external
+metadata setup without changing source selection or filesystem policy. This is a
+small setup-clarity follow-up to the technical pilot, not evidence of a natural
+runtime defect, measured feature demand or a new contract milestone.
+
 Status: implementation milestones through 0.15 are implemented; human pilot evidence
 and later milestones remain proposed.
 Research reviewed: 2026-11-24. Version labels below are targets, not release promises.
