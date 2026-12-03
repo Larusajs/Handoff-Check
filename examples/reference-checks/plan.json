@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "checks": [
+    {
+      "id": "policy",
+      "ruleId": "REVIEW",
+      "kind": "file",
+      "path": "docs/policy.md"
+    },
+    {
+      "id": "directory",
+      "ruleId": "REVIEW",
+      "kind": "directory",
+      "path": "docs"
+    },
+    {
+      "id": "test-name",
+      "ruleId": "REVIEW",
+      "kind": "package-script",
+      "path": "package.json",
+      "script": "test"
+    }
+  ]
+}

@@ -82,3 +82,7 @@ legacy compatibility and reviewed migration guidance. No automatic baseline refr
 - Fetching or authenticating source references.
 - Editing manifests automatically or granting execution permissions.
 - Hosted services, model calls, and agent-specific verification engines.
+
+0.17 implements standalone explicit local-reference checks with subset coverage,
+reference-before-I/O selection and no script execution. See [reference checks](reference-checks.md)
+and ADR 0017. Platform/release gates and human evidence limits remain applicable.

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "constraints": [
+    {
+      "id": "REVIEW",
+      "revision": 1,
+      "scope": "global",
+      "description": "Review explicitly declared local references",
+      "source": "synthetic:reference-policy"
+    },
+    {
+      "id": "UNCOVERED",
+      "revision": 1,
+      "scope": "staging",
+      "description": "Explicitly outside this target subset",
+      "source": "synthetic:uncovered"
+    }
+  ]
+}

@@ -6,6 +6,16 @@ description: Verify declared constraint IDs against a local reviewed manifest be
 
 # Handoff Check
 
+For explicitly requested local-reference checks, use refs-check --refs with the
+selected existing registry; never extract targets from prose or manifest.source.
+Inspect eligible/passed and active/covered/uncovered counts: this is subset coverage,
+not all references checked. Zero eligible needs attention. File/directory presence
+and literal package.json script definitions do not prove meaning or command safety;
+scripts are never executed. After deliberate review, refs-record --refs can create
+a new reference-bound record from an explicit plan without reading targets. Never
+refresh stale declarations to clear findings, adopt/merge implicitly or change
+default verify/check/run/hook policy. See the packaged reference-checks guide.
+
 For explicitly authored requires/conflicts metadata, use standalone `relations`
 with `--relations <registry>`. Unknown/stale endpoints need attention before
 activity; empty/no-applicable registries do not establish coverage. Only after

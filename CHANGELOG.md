@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0
+
+- Add standalone explicit refs-record/refs-check for typed local file/directory and package.json script-name presence, without command execution.
+- Bind declarations to current rule references and expose subset coverage, zero-check attention, bounded target JSON reads and per-target failures.
+- Preserve existing source/verification/check/run/hook policies; document current non-atomic observations and authorization limits.
+
 ## 0.16.0
 
 - Add explicit Codex advisory SessionStart support and a safe command-string

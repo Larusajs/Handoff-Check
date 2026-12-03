@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-03T12:00:00.000Z",
+  "checks": [
+    {
+      "id": "directory",
+      "kind": "directory",
+      "path": "docs",
+      "rule": {
+        "id": "REVIEW",
+        "revision": 1,
+        "contentHash": "sha256:80d414f651057e67849df560af9b7d0fab6794b12e37a3ca10138a6d7011c973"
+      }
+    },
+    {
+      "id": "policy",
+      "kind": "file",
+      "path": "docs/policy.md",
+      "rule": {
+        "id": "REVIEW",
+        "revision": 1,
+        "contentHash": "sha256:80d414f651057e67849df560af9b7d0fab6794b12e37a3ca10138a6d7011c973"
+      }
+    },
+    {
+      "id": "test-name",
+      "kind": "package-script",
+      "path": "package.json",
+      "script": "test",
+      "rule": {
+        "id": "REVIEW",
+        "revision": 1,
+        "contentHash": "sha256:80d414f651057e67849df560af9b7d0fab6794b12e37a3ca10138a6d7011c973"
+      }
+    }
+  ]
+}
