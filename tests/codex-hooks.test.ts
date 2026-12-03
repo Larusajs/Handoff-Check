@@ -107,14 +107,40 @@ async function invokeShell(
   // Codex 0.172 command_runner::build_command uses raw_arg with an outer
   // quote pair for CMD /C. Ordinary MSVC argv escaping is not CMD transport.
   // Use actual Node rather than Bun's child_process implementation here.
+  // Async collection lets the same 11s driver deadline kill the shell tree
+  // before returning, rather than Bun interrupting a still-running shell.
   const driver = `const fs=require('node:fs'),cp=require('node:child_process');
 const p=JSON.parse(fs.readFileSync(0,'utf8'));
-const cmd=process.platform==='win32'&&p.shell[0]==='cmd.exe';
-const started=performance.now();
-const r=cp.spawnSync(p.shell[0],[...p.shell.slice(1),cmd?'"'+p.command+'"':p.command],{
-cwd:p.cwd,input:JSON.stringify(p.input),encoding:'utf8',shell:false,
-windowsVerbatimArguments:cmd,timeout:11000,maxBuffer:65536});
-process.stdout.write(JSON.stringify({code:r.status,out:r.stdout||'',err:r.stderr||'',error:r.error?.message,signal:r.signal,elapsedMs:performance.now()-started}));`;
+const windows=process.platform==='win32',cmd=windows&&p.shell[0]==='cmd.exe';
+const started=performance.now(),buffers={out:[],err:[]};
+let size=0,error,done=false,cleanupTimer;
+const child=cp.spawn(p.shell[0],[...p.shell.slice(1),cmd?'"'+p.command+'"':p.command],{
+cwd:p.cwd,shell:false,windowsVerbatimArguments:cmd,detached:!windows,windowsHide:true,stdio:'pipe'});
+function finish(code,signal){
+ if(done)return;done=true;clearTimeout(deadline);clearTimeout(cleanupTimer);
+ process.stdout.write(JSON.stringify({code,signal,error,out:Buffer.concat(buffers.out).toString('utf8'),
+ err:Buffer.concat(buffers.err).toString('utf8'),elapsedMs:performance.now()-started}),()=>process.exit(0));
+}
+function stop(reason){
+ if(error)return;error=reason;
+ if(child.pid){
+  if(windows){
+   const killed=cp.spawnSync('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{encoding:'utf8',timeout:2000,windowsHide:true});
+   if(killed.error||killed.status!==0)error+='; tree cleanup failed: '+(killed.error?.message||killed.stderr);
+  }else{
+   try{process.kill(-child.pid,'SIGKILL')}catch(e){if(e.code!=='ESRCH')error+='; tree cleanup failed: '+e.message}
+  }
+ }
+ cleanupTimer=setTimeout(()=>finish(null,'cleanup-timeout'),2500);
+}
+const deadline=setTimeout(()=>stop('Shell driver timed out after 11000ms'),11000);
+for(const [name,stream] of [['out',child.stdout],['err',child.stderr]])stream.on('data',chunk=>{
+ size+=chunk.length;if(size>65536)stop('Shell driver output exceeds 65536 bytes');else buffers[name].push(chunk);
+});
+child.on('error',e=>{error=e.message;finish(null,null)});
+child.on('close',(code,signal)=>finish(code,signal));
+child.stdin.on('error',()=>{});
+child.stdin.end(JSON.stringify(p.input));`;
   const driven = await collect(
     Bun.spawn(["node", "-e", driver], {
       cwd,
@@ -181,50 +207,93 @@ test("Codex accepts all five sources with bounded advisory protocol while Claude
   }
 });
 
-test("canonical generator encodes path data and actual supported shells preserve protocol", async () => {
-  const f = await fixture();
-  try {
-    const generated = await codexHookConfig(f.config);
-    const command = generated.hooks.SessionStart[0]?.hooks[0]?.command;
-    if (!command) throw Error("command");
-    expect(command).toBe(codexCommand(f.config));
-    expect(command).not.toContain(f.cwd);
-    expect(command).not.toMatch(/[$`%!\r\n]/);
-    expect(codexInvocation(command)).toEqual({
-      config: f.config,
-      requireActive: false,
-    });
-    expect(codexInvocation(`${command};echo BAD`)).toBeUndefined();
-    const shells =
-      process.platform === "win32"
-        ? [
-            ["cmd.exe", "/D", "/S", "/C"],
-            [
-              "powershell.exe",
-              "-NoLogo",
-              "-NoProfile",
-              "-NonInteractive",
-              "-Command",
-            ],
-          ]
-        : [
-            ["/bin/sh", "-lc"],
-            ["/bin/bash", "-lc"],
-            ...(process.platform === "darwin" ? [["/bin/zsh", "-lc"]] : []),
-          ];
-    for (const shell of shells) {
+// Each real shell gets its own fixture and harness budget. The Node driver
+// retains its 11s cap, bootstrap child 7s, and adapter 5s deadline.
+const supportedShells =
+  process.platform === "win32"
+    ? [
+        ["cmd.exe", "/D", "/S", "/C"],
+        [
+          "powershell.exe",
+          "-NoLogo",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+        ],
+      ]
+    : [
+        ["/bin/sh", "-lc"],
+        ["/bin/bash", "-lc"],
+        ...(process.platform === "darwin" ? [["/bin/zsh", "-lc"]] : []),
+      ];
+for (const shell of supportedShells) {
+  test(`canonical generator preserves literal paths and protocol under ${shell[0]}`, async () => {
+    const f = await fixture();
+    try {
+      const generated = await codexHookConfig(f.config);
+      const command = generated.hooks.SessionStart[0]?.hooks[0]?.command;
+      if (!command) throw Error("command");
+      expect(command).toBe(codexCommand(f.config));
+      expect(command).not.toContain(f.cwd);
+      expect(command).not.toMatch(/[$`%!\r\n]/);
+      expect(codexInvocation(command)).toEqual({
+        config: f.config,
+        requireActive: false,
+      });
+      expect(codexInvocation(`${command};echo BAD`)).toBeUndefined();
       const p = await invokeShell(f.cwd, shell, command, event(f.cwd, "fork"));
       assertShellExit(shell, p, 0);
       expect(p.err).toBe("");
       expect(JSON.parse(p.out).hookSpecificOutput.additionalContext).toContain(
         "PASS;",
       );
+      expect(await Bun.file(join(f.cwd, "PWNED")).exists()).toBe(false);
+    } finally {
+      await rm(f.cwd, { recursive: true, force: true });
     }
-    expect(await Bun.file(join(f.cwd, "PWNED")).exists()).toBe(false);
+  }, 20000);
+}
+
+test("shell driver deadline stops a stalled shell and its descendant", async () => {
+  const f = await fixture();
+  let descendant: number | undefined;
+  try {
+    await writeFile(
+      join(f.cwd, "driver-stall.cjs"),
+      "const fs=require('node:fs'),cp=require('node:child_process');const child=cp.spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'inherit'});fs.writeFileSync('descendant.pid',String(child.pid));setInterval(()=>{},1000);",
+    );
+    const shell = supportedShells[0];
+    if (!shell) throw Error("Expected supported shell");
+    const result = await invokeShell(f.cwd, shell, "node driver-stall.cjs", {});
+    descendant = Number(await readFile(join(f.cwd, "descendant.pid"), "utf8"));
+    expect(Number.isSafeInteger(descendant) && descendant > 0).toBe(true);
+    expect(result.code).not.toBe(0);
+    expect(result.error).toBe("Shell driver timed out after 11000ms");
+    expect(result.elapsedMs).toBeGreaterThanOrEqual(10500);
+    expect(result.elapsedMs).toBeLessThan(16000);
+    let alive = true;
+    const until = performance.now() + 2000;
+    while (alive && performance.now() < until) {
+      try {
+        process.kill(descendant, 0);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+        alive = false;
+      }
+    }
+    expect(alive).toBe(false);
   } finally {
+    if (descendant !== undefined) {
+      try {
+        process.kill(descendant, "SIGKILL");
+      } catch (error) {
+        expect((error as NodeJS.ErrnoException).code).toBe("ESRCH");
+      }
+    }
     await rm(f.cwd, { recursive: true, force: true });
   }
-});
+}, 20000);
 
 test("connection test separates canonical wiring, protocol and advisory; configured commands never execute", async () => {
   const f = await fixture();
@@ -681,27 +750,30 @@ test("Codex event validation and canonical descendant boundary remain explicit",
   }
 });
 
-test("empty policy and invalid profile advisories do not imply protocol failure", async () => {
-  const f = await fixture();
-  try {
-    const manifest = parseManifest({ schemaVersion: 2, constraints: [] });
-    await writeFile(join(f.cwd, "constraints.json"), JSON.stringify(manifest));
-    await writeFile(
-      join(f.cwd, "handoff.json"),
-      JSON.stringify(
-        snapshot(
-          manifest,
-          "Empty synthetic",
-          "staging",
-          new Date().toISOString(),
+for (const [requireActive, profile, advisory] of [
+  [false, undefined, "empty"],
+  [true, undefined, "mismatch"],
+  [false, "unknown", "invalid"],
+] as const) {
+  test(`empty policy/profile advisory remains independent of protocol: ${advisory}`, async () => {
+    const f = await fixture();
+    try {
+      const manifest = parseManifest({ schemaVersion: 2, constraints: [] });
+      await writeFile(
+        join(f.cwd, "constraints.json"),
+        JSON.stringify(manifest),
+      );
+      await writeFile(
+        join(f.cwd, "handoff.json"),
+        JSON.stringify(
+          snapshot(
+            manifest,
+            "Empty synthetic",
+            "staging",
+            new Date().toISOString(),
+          ),
         ),
-      ),
-    );
-    for (const [requireActive, profile, advisory] of [
-      [false, undefined, "empty"],
-      [true, undefined, "mismatch"],
-      [false, "unknown", "invalid"],
-    ] as const) {
+      );
       const result = await codexHookTest(
         f.cwd,
         f.config,
@@ -713,11 +785,11 @@ test("empty policy and invalid profile advisories do not imply protocol failure"
       expect(result.advisory).toBe(advisory);
       expect(result.status).toBe("attention");
       expect(valid(result)).toBe(true);
+    } finally {
+      await rm(f.cwd, { recursive: true, force: true });
     }
-  } finally {
-    await rm(f.cwd, { recursive: true, force: true });
-  }
-});
+  }, 20000);
+}
 
 test.skipIf(process.platform === "win32")(
   "Codex never opens a FIFO transcript path",
@@ -784,4 +856,4 @@ test("generated bootstrap bounds a stalled project-local child with its own time
   } finally {
     await rm(f.cwd, { recursive: true, force: true });
   }
-}, 15000);
+}, 20000);
