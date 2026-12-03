@@ -254,9 +254,51 @@ for (const shell of supportedShells) {
   }, 20000);
 }
 
+/** Probe Node's OS process semantics; Bun on Windows can return an empty errno. */
+async function nodePid(pid: number, mode: "wait" | "cleanup") {
+  const driver = `const fs=require('node:fs');
+const p=JSON.parse(fs.readFileSync(0,'utf8'));
+if(!Number.isSafeInteger(p.pid)||p.pid<=0)throw Error('Invalid fixture PID');
+function probe(signal){try{process.kill(p.pid,signal);return {status:signal===0?'alive':'killed'}}
+catch(e){return e.code==='ESRCH'?{status:'absent'}:{status:'error',code:e.code,message:e.message}}}
+(async()=>{let r;if(p.mode==='cleanup')r=probe('SIGKILL');else{
+const until=performance.now()+2000;do{r=probe(0);if(r.status!=='alive')break;
+await new Promise(resolve=>setTimeout(resolve,50));}while(performance.now()<until)}
+process.stdout.write(JSON.stringify(r));})();`;
+  const child = Bun.spawn(["node", "-e", driver], {
+    stdin: new Blob([JSON.stringify({ pid, mode })]),
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const timer = setTimeout(() => child.kill(), 3000);
+  try {
+    const result = await collect(child);
+    if (result.code !== 0)
+      throw Error(
+        `Node PID probe failed: ${JSON.stringify({ pid, mode, ...result })}`,
+      );
+    const probe = JSON.parse(result.out) as {
+      status: "alive" | "absent" | "killed" | "error";
+      code?: string;
+      message?: string;
+    };
+    if (probe.status === "error")
+      throw Error(
+        `Node PID probe error: ${JSON.stringify({ pid, mode, ...probe })}`,
+      );
+    if (!["alive", "absent", "killed"].includes(probe.status))
+      throw Error("Invalid Node PID probe result");
+    return probe.status;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 test("shell driver deadline stops a stalled shell and its descendant", async () => {
   const f = await fixture();
   let descendant: number | undefined;
+  let absenceConfirmed = false;
+  const failures: unknown[] = [];
   try {
     await writeFile(
       join(f.cwd, "driver-stall.cjs"),
@@ -271,29 +313,36 @@ test("shell driver deadline stops a stalled shell and its descendant", async () 
     expect(result.error).toBe("Shell driver timed out after 11000ms");
     expect(result.elapsedMs).toBeGreaterThanOrEqual(10500);
     expect(result.elapsedMs).toBeLessThan(16000);
-    let alive = true;
-    const until = performance.now() + 2000;
-    while (alive && performance.now() < until) {
-      try {
-        process.kill(descendant, 0);
-        await new Promise((resolve) => setTimeout(resolve, 50));
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
-        alive = false;
-      }
-    }
-    expect(alive).toBe(false);
-  } finally {
-    if (descendant !== undefined) {
-      try {
-        process.kill(descendant, "SIGKILL");
-      } catch (error) {
-        expect((error as NodeJS.ErrnoException).code).toBe("ESRCH");
-      }
-    }
-    await rm(f.cwd, { recursive: true, force: true });
+    expect(await nodePid(descendant, "wait")).toBe("absent");
+    absenceConfirmed = true;
+  } catch (error) {
+    failures.push(error);
   }
-}, 20000);
+  // Preserve the primary assertion alongside any cleanup errors.
+  if (
+    descendant !== undefined &&
+    !absenceConfirmed &&
+    Number.isSafeInteger(descendant) &&
+    descendant > 0
+  ) {
+    try {
+      const status = await nodePid(descendant, "cleanup");
+      if (status !== "absent" && status !== "killed")
+        throw Error(`Unexpected fixture cleanup status: ${status}`);
+    } catch (error) {
+      failures.push(error);
+    }
+  }
+  try {
+    await rm(f.cwd, { recursive: true, force: true });
+  } catch (error) {
+    failures.push(error);
+  }
+  if (failures.length)
+    throw new AggregateError(failures, "Shell descendant regression failed");
+  // Failure paths can consume 11s + 2s tree kill + 2.5s collection + two 3s
+  // PID probes. This outer budget also permits fixture cleanup to report errors.
+}, 30000);
 
 test("connection test separates canonical wiring, protocol and advisory; configured commands never execute", async () => {
   const f = await fixture();
