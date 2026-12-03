@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Larusajs/Handoff-Check/schemas/refs-plan.v1.schema.json",
+  "title": "Handoff Check refs-plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "checks"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "projectId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])"
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "path", "ruleId"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])"
+          },
+          "kind": {
+            "enum": ["file", "directory", "package-script"]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Portable relative path; runtime additionally validates components, reserved names, containment and descendant symlink rejection."
+          },
+          "script": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*(?![\\s\\S])",
+            "description": "Exact Unicode key, no trimming. Runtime additionally rejects format controls and invalid Unicode."
+          },
+          "ruleId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "package-script"
+                }
+              },
+              "type": "object"
+            },
+            "then": {
+              "required": ["script"],
+              "properties": {
+                "path": {
+                  "pattern": "(?:^|/)package\\.json(?![\\s\\S])",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "else": {
+              "not": {
+                "required": ["script"]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

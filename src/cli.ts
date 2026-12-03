@@ -11,6 +11,7 @@ import { diffSnapshots, diffText } from "./diff.js";
 import { doctor } from "./doctor.js";
 import { initialize } from "./initialize.js";
 import { hookConfig, lifecycleHook, readHookInput } from "./lifecycle.js";
+import { refsCommand } from "./refs-cli.js";
 import { relationsCommand } from "./relations-cli.js";
 import {
   explanationText,
@@ -53,6 +54,9 @@ Usage: handoff-check verify --scope <scope> [options]
        handoff-check hook --host claude|codex --config <absolute-path> [--require-active]
        handoff-check hook-test --host codex --config <absolute-path> [--source startup] [--format text|json]
 
+Usage also: handoff-check refs-check --refs <registry> [--scope <scope>] [--format text|json|markdown]
+            handoff-check refs-record --refs <plan> [--output <new-file>]
+
 Options:
   --relations <path>    check/run/relations: registry; relations-record: plan, cwd relative
   --sources <path>      source-check/check/run: explicit local-source registry (cwd relative)
@@ -77,6 +81,7 @@ Options:
   --include-content    snapshot: retain old rule text in unbound v3/bound v4 (opt-in)
   --format text|json|markdown  Markdown: verify/explain/diff/review/source-check (default: text)
   --agent <agent>      init: codex, claude, both (default), or none
+  --refs <path>        refs-check/refs-record explicit registry/plan (cwd relative)
   --source <event>      hook-test synthetic source: startup/resume/clear/compact/fork
   --host <host>        doctor: integration target; hook/hook-config: claude|codex; hook-test: codex
   --dry-run            init/setup: preview proposed files without writes
@@ -139,6 +144,7 @@ async function main(): Promise<number> {
         bindings: { type: "string" },
         relations: { type: "string" },
         source: { type: "string" },
+        refs: { type: "string" },
       },
     });
     format = values.format;
@@ -158,6 +164,8 @@ async function main(): Promise<number> {
         "verify",
         "relations",
         "relations-record",
+        "refs-check",
+        "refs-record",
         "check",
         "init",
         "snapshot",
@@ -176,12 +184,33 @@ async function main(): Promise<number> {
       ].includes(positionals[0] ?? "")
     )
       throw new InputError(
-        "Expected command: verify, check, snapshot, explain, init, setup, diff, run, review, review-record, source-check, source-record, relations, relations-record, doctor, hook or hook-config, hook-test (use --help for usage)",
+        "Expected command: verify, check, snapshot, explain, init, setup, diff, run, review, review-record, source-check, source-record, relations, relations-record, doctor, hook, hook-config, hook-test, refs-check or refs-record (use --help for usage)",
       );
     const cwd = process.cwd();
     const command = positionals[0];
     if (values.source !== undefined && command !== "hook-test")
       throw new InputError("--source is only supported by hook-test");
+    if (command === "refs-check" || command === "refs-record") {
+      const allowed = [
+        "config",
+        "profile",
+        "constraints",
+        "refs",
+        "as-of",
+        "format",
+        ...(command === "refs-check" ? ["scope"] : ["output"]),
+      ];
+      if (rawArgs.includes("--"))
+        throw new InputError(`${command} does not accept a command separator`);
+      for (const key of Object.keys(values))
+        if (!allowed.includes(key))
+          throw new InputError(`--${key} is not supported by ${command}`);
+      return await refsCommand(cwd, command, values);
+    }
+    if (values.refs !== undefined)
+      throw new InputError(
+        "--refs is only supported by refs-check and refs-record",
+      );
     if (command === "relations" || command === "relations-record") {
       const allowed = [
         "config",
