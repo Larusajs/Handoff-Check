@@ -83,3 +83,10 @@ Check/run can explicitly select the same relationship evaluator through prepared
 metadata; only that selection emits check v2 or adds the command gate. See ADR
 0014 for compatibility and final-clock behavior, and ADR 0013 for standalone
 counts, hypotheses and non-inference boundaries.
+
+Standalone reference checks reuse explain and current revision/hash references.
+Pure selection suppresses target I/O for unknown/stale/inactive declarations; the
+CLI observes only eligible explicit local targets and caches exact paths. File
+presence uses zero content reads, directories are not enumerated, and package
+script definitions use bounded JSON without execution. Partial coverage is
+explicit, with no default check/run/hook integration. See ADR 0017.

@@ -33,7 +33,7 @@ protocol test under [ADR 0016](decisions/0016-codex-advisory-lifecycle-adapter.m
 Source review and actual Windows shell acceptance are required release gates; no live host
 delivery or human pilot result is claimed.
 
-Status: implementation milestones through 0.16 are implemented; platform/release
+Status: implementation milestones through 0.17 are implemented; platform/release
 acceptance gates apply, and human pilot evidence and later milestones remain proposed.
 Research reviewed: 2026-11-24. Version labels below are targets, not release promises.
 
@@ -63,8 +63,10 @@ unchanged.
    connection/protocol test under [ADR 0016](decisions/0016-codex-advisory-lifecycle-adapter.md).
    Preserve Claude compatibility and separate process tests from live host/trust
    proof. Source/platform/artifact acceptance remains required before release.
-2. **Proposed 0.17:** explicit local-reference existence and package.json script-name
-   checks. Do not execute referenced commands or extract policy from prose.
+2. **0.17, implementation:** standalone explicit typed local-reference and package.json
+   script-name checks under [ADR 0017](decisions/0017-explicit-reference-checks.md).
+   Subset coverage is explicit; source/platform/artifact acceptance gates apply.
+   No referenced command execution or extraction of policy from prose.
 3. Compare Git-state-bound handoffs with section-level source bindings using pilot
    observations before choosing either contract or changing hashing semantics.
 4. Improve baseline-change review and intentionally sanitized public reports while

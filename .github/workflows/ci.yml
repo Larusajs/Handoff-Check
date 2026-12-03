@@ -35,6 +35,10 @@ jobs:
           cd "$CONSUMER"
           npx --yes --offline --package="$PACKAGE" handoff-check init --scope staging --agent both --ci
           npx --yes --offline --package="$PACKAGE" handoff-check verify --format json --require-content
+          node -e 'const fs=require("node:fs");fs.writeFileSync("refs-manifest.json",JSON.stringify({schemaVersion:2,constraints:[{id:"R",revision:1,scope:"global",description:"Review local references",source:"synthetic:ci"},{id:"U",revision:1,scope:"staging",description:"Uncovered",source:"synthetic:ci"}]}));fs.writeFileSync("refs-plan.json",JSON.stringify({schemaVersion:1,checks:[{id:"file",ruleId:"R",kind:"file",path:"AGENTS.md"},{id:"directory",ruleId:"R",kind:"directory",path:".agents"},{id:"script",ruleId:"R",kind:"package-script",path:"package.json",script:"test"}]}));fs.writeFileSync("package.json",JSON.stringify({private:true,scripts:{test:"never-execute-this-command"}}))'
+          npx --yes --offline --package="$PACKAGE" handoff-check refs-record --constraints refs-manifest.json --refs refs-plan.json --output refs-registry.json
+          npx --yes --offline --package="$PACKAGE" handoff-check refs-check --constraints refs-manifest.json --refs refs-registry.json --format json > refs-result.json
+          node -e 'const r=require("./refs-result.json");if(r.status!=="satisfied"||r.eligibleCheckCount!==3||r.passedCheckCount!==3||r.coveredActiveConstraintCount!==1||r.uncoveredActiveConstraintCount!==1||!r.notice.includes("subset"))process.exit(1)'
           npx --yes --offline --package="$PACKAGE" handoff-check verify > empty-summary.txt
           node -e 'const s=require("node:fs").readFileSync("empty-summary.txt","utf8");if(!s.includes("PASS (EMPTY)")||!s.includes("0 active constraints checked"))process.exit(1)'
           if npx --yes --offline --package="$PACKAGE" handoff-check verify --require-active --format json > empty-policy.json; then
