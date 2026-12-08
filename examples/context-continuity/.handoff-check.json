@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "constraints": "constraints.json",
+  "handoff": "handoff.json",
+  "scope": "staging"
+}

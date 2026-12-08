@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0
+
+- Add standalone current-clock context-record/context-check for explicit handoff-byte and invocation-repository Git continuity, with mandatory existing content-aware nonempty verification.
+- Keep verification, binding and observed Git outcomes separate, including final expiry after collection; never refresh inputs or create a refused record.
+- Add strict independent record/result contracts, bounded hardened Git reads and explicit dirty/content/non-atomic limits without changing default commands.
+
 ## 0.17.0
 
 - Add standalone explicit refs-record/refs-check for typed local file/directory and package.json script-name presence, without command execution.

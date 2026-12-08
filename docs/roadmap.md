@@ -1,5 +1,10 @@
 # Roadmap
 
+Implemented in 0.18: standalone Git context continuity after a controlled technical
+comparison. See [usage and limits](context-continuity.md) and the
+[dated evidence](pilots/2026-12-08-continuity-comparison.md). Section bindings
+remain deferred; this establishes no human demand or usability result.
+
 Implemented in 0.10.0: opt-in explicit local source bindings and bounded whole-file
 change checks independent of verification. See [local sources](local-sources.md).
 

@@ -3,7 +3,13 @@
 A deterministic, local CLI that verifies active constraints before a coding agent
 resumes work.
 
-**Version: 0.17.0.**
+**Version: 0.18.0.**
+
+For explicit Git continuity, use `context-record --output new-context.json` and
+`context-check --context new-context.json`. They bind a verified, nonempty saved
+handoff to the actual invocation worktree, HEAD and branch at the current clock.
+See [Git context continuity and limits](docs/context-continuity.md); dirty contents
+are outside coverage and records never grant permission.
 
 For explicitly reviewed local reference checks, use standalone refs-record and
 refs-check --refs with typed file/directory/package-script declarations. Partial
@@ -20,7 +26,7 @@ These reference-bound checks leave default command policies unchanged. They are 
 hypothesis, not claimed pilot demand. See [relationships](docs/relationships.md).
 
 To gate one explicit command on selected maintenance too, use
-`npx handoff-check@0.17.0 run --profile production --registry rules.review.json --sources sources.json -- node scripts/preflight.js`.
+`npx handoff-check@0.18.0 run --profile production --registry rules.review.json --sources sources.json -- node scripts/preflight.js`.
 Selected attention or invalid records prevent launch; omitted maintenance stays
 unrequested. A final current-clock evaluation follows source I/O. See
 [verified commands](docs/verified-commands.md) for timing and process limits.
@@ -28,7 +34,7 @@ unrequested. A final current-clock evaluation follows source I/O. See
 Select an existing relationship registry with --relations relationships.json on
 check or run only when that gate is intended. It is never discovered automatically.
 
-For a daily combined report, run `npx handoff-check@0.17.0 check --profile production`
+For a daily combined report, run `npx handoff-check@0.18.0 check --profile production`
 with an explicitly configured profile. Content-aware, nonempty verification is
 mandatory. Add `--registry rules.review.json` and `--sources sources.json` to
 request independent maintenance checks; omitted checks are marked not requested.
@@ -49,8 +55,8 @@ Source references are review metadata and are never fetched.
 Run in the repository where your agent works:
 
 ```sh
-npx handoff-check@0.17.0 init --scope staging --agent both --dry-run
-npx handoff-check@0.17.0 init --scope staging --agent both
+npx handoff-check@0.18.0 init --scope staging --agent both --dry-run
+npx handoff-check@0.18.0 init --scope staging --agent both
 ```
 
 This creates `.handoff-check.json`, starter `constraints.json` and `handoff.json`,
@@ -64,7 +70,7 @@ on verification. Revisions and hashes detect edits under an unchanged rule ID.
 Ask a resuming agent to use the installed skill, or run:
 
 ```sh
-npx handoff-check@0.17.0 verify --format json --require-content
+npx handoff-check@0.18.0 verify --format json --require-content
 ```
 
 The saved config supplies paths and scope. `init --ci` also creates a pinned GitHub
@@ -73,7 +79,7 @@ agent execution; CI enforces the declared-ID comparison when its workflow runs.
 Neither checks whether the agent obeys a rule's meaning.
 
 Node.js 22+ is required; end users do not need Bun. Global installation is also
-available: `npm install --global handoff-check@0.17.0`. For contributor builds or
+available: `npm install --global handoff-check@0.18.0`. For contributor builds or
 offline package testing, see the [setup guide](docs/agent-integration.md).
 
 For a complete first-rule walkthrough, including a passing baseline and a detected
@@ -96,7 +102,7 @@ default but are explicitly marked. Unexpected reported IDs still fail.
 To require actual active rules, opt in:
 
 ```sh
-npx handoff-check@0.17.0 verify --require-content --require-active --format json
+npx handoff-check@0.18.0 verify --require-content --require-active --format json
 ```
 
 A zero active set produces global NO_ACTIVE_CONSTRAINTS (no fake ID), mismatch
@@ -114,8 +120,8 @@ init and snapshot reject it. See the
 After reviewing rules at handoff creation, capture a new baseline:
 
 ```sh
-npx handoff-check@0.17.0 snapshot --task "Resume migration review" --output handoff.next.json
-npx handoff-check@0.17.0 verify --handoff handoff.next.json --require-content --format json
+npx handoff-check@0.18.0 snapshot --task "Resume migration review" --output handoff.next.json
+npx handoff-check@0.18.0 verify --handoff handoff.next.json --require-content --format json
 ```
 
 Snapshot creates a new file exclusively. Review it before deliberately replacing
@@ -137,9 +143,9 @@ hashed, but referenced documents are not fetched or checked.
 ## Explain rules and review field changes
 
 ```sh
-npx handoff-check@0.17.0 explain --format markdown
-npx handoff-check@0.17.0 snapshot --task "Review migration" --include-content --output handoff.reviewed.json
-npx handoff-check@0.17.0 verify --handoff handoff.reviewed.json --require-content --format markdown
+npx handoff-check@0.18.0 explain --format markdown
+npx handoff-check@0.18.0 snapshot --task "Review migration" --include-content --output handoff.reviewed.json
+npx handoff-check@0.18.0 verify --handoff handoff.reviewed.json --require-content --format markdown
 ```
 
 `explain` shows every manifest rule's applicability for the selected scope/time,
@@ -184,7 +190,7 @@ or revisioned v2 manifests. Scope must match the v2 handoff's saved scope.
 Review current rules, capture a new v2 baseline, and deliberately update the saved
 handoff. Existing inputs are preserved by init, not silently upgraded. Review
 installed skills, instruction blocks and CI commands to update their pinned
-version to 0.17.0 and add `--require-content`. Init refuses to overwrite differing
+version to 0.18.0 and add `--require-content`. Init refuses to overwrite differing
 integrations; compare them with the new packaged templates and update reviewed
 copies explicitly. Never refresh before checking resumed work or reuse capturedAt
 as the clock for real resumed work.
@@ -195,8 +201,8 @@ Declare rule IDs and local paths in a binding plan, then record files only after
 reviewing them:
 
 ```sh
-npx handoff-check@0.17.0 source-record --profile production --bindings source-bindings.json --output sources.next.json
-npx handoff-check@0.17.0 source-check --profile production --sources sources.next.json
+npx handoff-check@0.18.0 source-record --profile production --bindings source-bindings.json --output sources.next.json
+npx handoff-check@0.18.0 source-check --profile production --sources sources.next.json
 ```
 
 Source-check compares whole-file raw bytes and flags changed, missing, unreadable,
@@ -211,8 +217,8 @@ After deliberately reviewing the applicable rules, record their ownership in a
 separate registry and check it independently:
 
 ```sh
-npx handoff-check@0.17.0 review-record --profile stage --owner platform-team --review-by 2027-01-01T00:00:00Z --output rules.review.next.json
-npx handoff-check@0.17.0 review --profile stage --registry rules.review.next.json
+npx handoff-check@0.18.0 review-record --profile stage --owner platform-team --review-by 2027-01-01T00:00:00Z --output rules.review.next.json
+npx handoff-check@0.18.0 review --profile stage --registry rules.review.next.json
 ```
 
 Choose the intended profile, owner and deadline; one owner/deadline applies to all
@@ -226,7 +232,7 @@ can select review attention as a launch gate. See [rule reviews](docs/rule-revie
 ## Verify before running a command
 
 ```sh
-npx handoff-check@0.17.0 run --profile production -- node scripts/preflight-demo.js
+npx handoff-check@0.18.0 run --profile production -- node scripts/preflight-demo.js
 ```
 
 Use the intended configured profile and an explicitly chosen program. `run`
@@ -240,7 +246,7 @@ after the check. See [verified commands](docs/verified-commands.md).
 
 ## Snapshot diff and guided setup
 
-Run `npx handoff-check@0.17.0 setup` in a terminal to create a new project-bound
+Run `npx handoff-check@0.18.0 setup` in a terminal to create a new project-bound
 configuration with explicit environments and one real rule you author. Review
 the exact retained baselines before typing `yes`; existing files are never replaced.
 No agent integrations or dependencies are installed. Use `--dry-run` to preview.
@@ -257,8 +263,8 @@ See [the guide](docs/snapshot-diff-and-setup.md).
 reproducibility metadata. Existing unbound files/default JSON stay compatible.
 
 ```sh
-npx handoff-check@0.17.0 verify --profile stage --require-content --report --format json
-npx handoff-check@0.17.0 doctor --profile stage
+npx handoff-check@0.18.0 verify --profile stage --require-content --report --format json
+npx handoff-check@0.18.0 doctor --profile stage
 ```
 
 These commands require an explicitly authored config v2 profile. Bound manifest
@@ -268,12 +274,12 @@ record the exact input/config bytes parsed, package version and policies; Git is
 read only with separate --git-context. They are not signed attestations or proof
 of compliance. See [setup, migration and examples](docs/project-context.md).
 
-For read-only installation diagnostics, run `npx handoff-check@0.17.0 doctor`.
+For read-only installation diagnostics, run `npx handoff-check@0.18.0 doctor`.
 `doctor --format json` reports paths, supported input versions and managed
 integration pins. Its exit codes are 0 healthy, 1 attention and 2 invalid invocation;
 it does not verify a handoff or prove a host ran the integration.
 
-`npx handoff-check@0.17.0 hook-config --host claude` emits an opt-in advisory
+`npx handoff-check@0.18.0 hook-config --host claude` emits an opt-in advisory
 SessionStart snippet to merge manually into existing settings. It never overwrites
 settings, and requires a pinned project-local package. The local adapter uses the
 same verifier without network/model calls; startup/resume/clear/compact checks
@@ -416,6 +422,14 @@ handoff-check diff --before <snapshot> --after <snapshot>
   [--format text|json|markdown]
 
 handoff-check setup [--dry-run]
+
+handoff-check context-record --output <new-file>
+  [--config <path>] [--profile <name> | --scope <scope>]
+  [--constraints <path>] [--handoff <path>] [--format text|json|markdown]
+
+handoff-check context-check --context <record>
+  [--config <path>] [--profile <name> | --scope <scope>]
+  [--constraints <path>] [--handoff <path>] [--format text|json|markdown]
 
 handoff-check source-check --sources <source-registry>
   [--config <path>] [--profile <name> | --scope <scope>] [--constraints <path>]

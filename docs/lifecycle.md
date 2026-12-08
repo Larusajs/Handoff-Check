@@ -6,8 +6,8 @@ calls, source fetches, API keys or transcript access.
 ## Diagnose the intended repository/worktree root
 
 ```sh
-npx handoff-check@0.17.0 doctor --format json
-npx handoff-check@0.17.0 doctor --host claude
+npx handoff-check@0.18.0 doctor --format json
+npx handoff-check@0.18.0 doctor --host claude
 ```
 
 Doctor reports resolved input paths/versions, managed integrations/pins and
@@ -32,10 +32,10 @@ source inspection is explicitly selected. No extra source discovery is performed
 
 1. Initialize/review inputs and deliberately adopt a content-aware baseline.
 2. Install the exact package in the consuming project. For npm:
-   `npm install --save-dev --save-exact handoff-check@0.17.0`. Installation uses
+   `npm install --save-dev --save-exact handoff-check@0.18.0`. Installation uses
    the registry; the hook later uses only this local package. Temporary npx caches
    and global installs do not meet that prerequisite.
-3. Run `npx handoff-check@0.17.0 hook-config --host claude` and inspect the JSON.
+3. Run `npx handoff-check@0.18.0 hook-config --host claude` and inspect the JSON.
 4. In an editor, merge the returned SessionStart entries into the existing
    `.claude/settings.json` hooks object. Preserve other events, handlers,
    permissions and settings. Do not replace the whole file or blindly redirect
@@ -63,14 +63,14 @@ text are not injected as instructions. Re-run verify for full findings.
 ## Opt in to Codex SessionStart
 
 The investigated host protocol is codex-cli 0.172.0. Install and review the exact
-project-local handoff-check@0.17.0 package first. Select an absolute config path
+project-local handoff-check@0.18.0 package first. Select an absolute config path
 whose parent is the intended project root; its local package must be at
 node_modules/handoff-check beneath that root.
 
 ```sh
-npx handoff-check@0.17.0 hook-config --host codex --config /absolute/project/.handoff-check.json
-npx handoff-check@0.17.0 doctor --host codex --config /absolute/project/.handoff-check.json
-npx handoff-check@0.17.0 hook-test --host codex --config /absolute/project/.handoff-check.json --source startup --format json
+npx handoff-check@0.18.0 hook-config --host codex --config /absolute/project/.handoff-check.json
+npx handoff-check@0.18.0 doctor --host codex --config /absolute/project/.handoff-check.json
+npx handoff-check@0.18.0 hook-test --host codex --config /absolute/project/.handoff-check.json --source startup --format json
 ```
 
 Use your actual absolute path, not the example. Generation prints JSON only.

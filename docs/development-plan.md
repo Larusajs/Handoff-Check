@@ -33,7 +33,13 @@ protocol test under [ADR 0016](decisions/0016-codex-advisory-lifecycle-adapter.m
 Source review and actual Windows shell acceptance are required release gates; no live host
 delivery or human pilot result is claimed.
 
-Status: implementation milestones through 0.17 are implemented; platform/release
+0.18 implements standalone [Git continuity](context-continuity.md) under
+[ADR 0018](decisions/0018-git-context-continuity.md), following the
+[six-scenario technical comparison and four-step early CLI pilot](pilots/2026-12-08-continuity-comparison.md).
+The maintainer selected this priority; no human demand or usability is established.
+Section selectors remain deferred and existing whole-file hashes are unchanged.
+
+Status: implementation milestones through 0.18 are implemented; platform/release
 acceptance gates apply, and human pilot evidence and later milestones remain proposed.
 Research reviewed: 2026-11-24. Version labels below are targets, not release promises.
 
@@ -63,12 +69,13 @@ unchanged.
    connection/protocol test under [ADR 0016](decisions/0016-codex-advisory-lifecycle-adapter.md).
    Preserve Claude compatibility and separate process tests from live host/trust
    proof. Source/platform/artifact acceptance remains required before release.
-2. **0.17, implementation:** standalone explicit typed local-reference and package.json
+2. **0.17, implemented:** standalone explicit typed local-reference and package.json
    script-name checks under [ADR 0017](decisions/0017-explicit-reference-checks.md).
    Subset coverage is explicit; source/platform/artifact acceptance gates apply.
    No referenced command execution or extraction of policy from prose.
-3. Compare Git-state-bound handoffs with section-level source bindings using pilot
-   observations before choosing either contract or changing hashing semantics.
+3. **0.18, implemented:** standalone Git continuity selected after the dated
+   technical comparison. Final source/platform/artifact acceptance gates apply;
+   section-level source bindings remain a deferred, separate contract.
 4. Improve baseline-change review and intentionally sanitized public reports while
    preserving deliberate adoption and private input boundaries.
 5. Explore human-authored decision rationale, rule-maintenance and task-filtering
