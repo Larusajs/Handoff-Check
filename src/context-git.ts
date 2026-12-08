@@ -1,6 +1,5 @@
 import { execFile } from "node:child_process";
 import { realpath, stat } from "node:fs/promises";
-import { devNull } from "node:os";
 import { isAbsolute, relative, sep } from "node:path";
 import { type GitObservation, parseGitObservation } from "./context.js";
 import { InputError } from "./validation.js";
@@ -8,14 +7,16 @@ import { InputError } from "./validation.js";
 export function contextGitEnvironment(
   source: NodeJS.ProcessEnv,
 ): NodeJS.ProcessEnv {
+  // Git for Windows rejects Node's device namespace path (\\.\nul).
+  const gitNull = process.platform === "win32" ? "NUL" : "/dev/null";
   const env: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(source))
     if (!/^GIT_/i.test(key)) env[key] = value;
   return {
     ...env,
     GIT_CONFIG_NOSYSTEM: "1",
-    GIT_CONFIG_SYSTEM: devNull,
-    GIT_CONFIG_GLOBAL: devNull,
+    GIT_CONFIG_SYSTEM: gitNull,
+    GIT_CONFIG_GLOBAL: gitNull,
     GIT_OPTIONAL_LOCKS: "0",
     GIT_TERMINAL_PROMPT: "0",
     GIT_NO_LAZY_FETCH: "1",

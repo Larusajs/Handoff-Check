@@ -7,7 +7,7 @@ import {
   rm,
   writeFile,
 } from "node:fs/promises";
-import { devNull, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { fullFormats } from "ajv-formats/dist/formats.js";
@@ -84,7 +84,7 @@ async function git(cwd: string, args: string[]) {
         "-c",
         "core.fsmonitor=false",
         "-c",
-        `core.hooksPath=${devNull}`,
+        `core.hooksPath=${process.platform === "win32" ? "NUL" : "/dev/null"}`,
         "-c",
         "user.name=Synthetic Test",
         "-c",
@@ -485,7 +485,10 @@ test("Git collector scrubs ambient repository/config/trace variables case-insens
   expect(env.git_work_tree).toBeUndefined();
   expect(env.GIT_CONFIG_COUNT).toBeUndefined();
   expect(env.GIT_TRACE).toBeUndefined();
-  expect(env.GIT_CONFIG_GLOBAL).toBe(devNull);
+  expect(env.GIT_CONFIG_GLOBAL).toBe(
+    process.platform === "win32" ? "NUL" : "/dev/null",
+  );
+  expect(env.GIT_CONFIG_SYSTEM).toBe(env.GIT_CONFIG_GLOBAL);
   expect(env.GIT_NO_LAZY_FETCH).toBe("1");
   const root = await fixture(),
     other = await fixture();
