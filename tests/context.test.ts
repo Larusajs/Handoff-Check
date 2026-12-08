@@ -935,12 +935,11 @@ test("linked worktrees at the same commit retain distinct invocation roots", asy
 }, 30000);
 
 test("missing promisor commit never invokes a remote helper during Node capture", async () => {
-  const root = await fixture();
+  const root = await fixture(),
+    helperDirectory = await mkdtemp(join(tmpdir(), "handoff-promisor-helper-"));
   try {
-    const helperDirectory = join(root, "helpers"),
-      marker = join(root, "helper-marker"),
+    const marker = join(root, "helper-marker"),
       head = await git(root, ["rev-parse", "HEAD"]);
-    await mkdir(helperDirectory);
     await writeFile(
       join(helperDirectory, "git-remote-marker"),
       '#!/bin/sh\nprintf "invoked\\n" >> "$HANDOFF_HELPER_MARKER"\nexit 1\n',
@@ -950,22 +949,37 @@ test("missing promisor commit never invokes a remote helper during Node capture"
     await git(root, ["config", "remote.origin.promisor", "true"]);
     await git(root, ["config", "protocol.marker.allow", "always"]);
     await rm(join(root, ".git", "objects", head.slice(0, 2), head.slice(2)));
+    const inherited = contextGitEnvironment(process.env);
+    const inheritedPath = Object.entries(inherited).find(([key]) =>
+      /^PATH$/i.test(key),
+    )?.[1];
+    for (const key of Object.keys(inherited))
+      if (/^PATH$/i.test(key)) delete inherited[key];
     const env = {
-      ...contextGitEnvironment(process.env),
-      PATH: `${helperDirectory}${delimiter}${process.env.PATH ?? ""}`,
-      HANDOFF_HELPER_MARKER: marker,
+      ...inherited,
+      PATH: `${helperDirectory}${delimiter}${inheritedPath ?? ""}`,
+      // The helper runs under Git's POSIX shell even on Windows.
+      HANDOFF_HELPER_MARKER: marker.replaceAll("\\", "/"),
     };
     // Positive control proves this local-only fixture can invoke its harmless helper.
     const controlEnv: NodeJS.ProcessEnv = { ...env };
     delete controlEnv.GIT_NO_LAZY_FETCH;
     const control = await collect(
-      Bun.spawn(["git", "-C", root, "rev-parse", "--verify", "HEAD^{commit}"], {
-        env: controlEnv,
-        stdout: "pipe",
-        stderr: "pipe",
-      }),
+      Bun.spawn(
+        [
+          "node",
+          "-e",
+          "const r=require('node:child_process').spawnSync('git',['-C',process.argv[1],'rev-parse','--verify','HEAD^{commit}'],{encoding:'utf8',timeout:5000});process.stdout.write(r.stdout??'');process.stderr.write(r.stderr??String(r.error??''));process.exit(r.status??2)",
+          root,
+        ],
+        { env: controlEnv, stdout: "pipe", stderr: "pipe" },
+      ),
     );
     expect(control.code).not.toBe(0);
+    if (!(await Bun.file(marker).exists()))
+      throw Error(
+        `Local helper positive control did not run: ${JSON.stringify(control)}`,
+      );
     expect(await readFile(marker, "utf8")).toContain("invoked");
     await rm(marker);
     const objectBytes = async () => {
@@ -996,6 +1010,7 @@ test("missing promisor commit never invokes a remote helper during Node capture"
     expect(await readFile(join(root, ".git", "config"))).toEqual(config);
   } finally {
     await rm(root, { recursive: true, force: true });
+    await rm(helperDirectory, { recursive: true, force: true });
   }
 }, 30000);
 
