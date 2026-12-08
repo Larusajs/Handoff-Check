@@ -90,3 +90,12 @@ CLI observes only eligible explicit local targets and caches exact paths. File
 presence uses zero content reads, directories are not enumerated, and package
 script definitions use bounded JSON without execution. Partial coverage is
 explicit, with no default check/run/hook integration. See ADR 0017.
+
+Standalone context continuity composes the existing verifier result with explicit
+binding and Git observations. The dedicated CLI adapter hashes the same cached
+handoff bytes it parses, collects paired bounded Git tuples from actual invocation
+cwd, then re-evaluates verification at a fresh clock. Initial verification failure
+or stale binding suppresses Git. Git state and final verification remain independent
+result sections. Capture exclusively creates a new file; late write/close/cancel
+failure can leave partial output. No default gate, dirty-content inspection or
+second verifier is introduced. See ADR 0018 and context-continuity.md.

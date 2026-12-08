@@ -1,0 +1,13 @@
+{
+  "task": "Review synthetic context continuity",
+  "scope": "staging",
+  "capturedAt": "2026-12-08T00:00:00.000Z",
+  "schemaVersion": 2,
+  "activeConstraints": [
+    {
+      "id": "CTX-01",
+      "revision": 1,
+      "contentHash": "sha256:3cb189b5e035f7b593e24dc72e50329701745f0ac8a4c2ab3be21186487d2494"
+    }
+  ]
+}

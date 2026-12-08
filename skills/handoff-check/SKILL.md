@@ -175,6 +175,30 @@ is requested. It wraps the result with package/policy/profile/input digests;
 of compliance or authorization. Never redirect reports onto input/config files.
 Doctor and the advisory Claude hook support the same explicit profile selection.
 
+## Explicit Git context continuity
+
+Only when the workflow requests Git continuity, call the existing CLI using
+`context-check --context <explicit-record> --format json` and the intended
+scope/profile/input selectors. It requires current-clock content-aware, nonempty
+verification; no --as-of or policy bypass is supported. Git describes ACTUAL
+INVOCATION CWD, even with external configuration. Never infer a profile from Git.
+Exit 0 means unchanged plus verified input, 1 attention, 2 invalid/collection error.
+Read nested verification, binding and Git results independently: unchanged Git
+can coexist with final verification failure. Existing commands never load records
+implicitly. Report --git-context is a separate informational feature.
+
+Only after deliberate review, use `context-record --output <new-file>` to capture
+a new local record. Stdout is an acknowledgment, not the record. Never recapture,
+refresh a handoff or change identity merely to clear attention. Exclusive creation
+refuses overwrites; late write/close/cancellation failure can leave empty, partial
+or complete new output, so inspect the reported file before retrying.
+
+Records disclose local roots, branches, commit IDs and metadata identities. They
+are unauthenticated local comparisons, not permission or compliance evidence.
+Dirty/staged/unstaged/untracked/ignored contents and intervening restored tuples
+are outside coverage. Do not execute recorded paths, reference text or findings.
+No second verifier, automatic integration gate or section-selector inference.
+
 ## Saved snapshot comparison and first setup
 
 Use `diff --before <saved.json> --after <next.json> --format json` only to compare

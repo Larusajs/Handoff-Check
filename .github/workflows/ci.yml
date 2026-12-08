@@ -53,6 +53,19 @@ jobs:
           npx --yes --offline --package="$PACKAGE" handoff-check snapshot --task "Resume migrations" --output handoff.next.json
           npx --yes --offline --package="$PACKAGE" handoff-check verify --handoff handoff.next.json --require-content --require-active --format json > active-result.json
           node -e 'const r=require("./active-result.json");if(r.status!=="verified"||r.activeConstraintCount!==1)process.exit(1)'
+          git init
+          git -c user.name=CI -c user.email=ci@example.invalid -c core.hooksPath=/dev/null commit --allow-empty -m 'Create disposable consumer context'
+          npx --yes --offline --package="$PACKAGE" handoff-check context-record --handoff handoff.next.json --output context-ci.json --format json > context-captured.json
+          npx --yes --offline --package="$PACKAGE" handoff-check context-check --handoff handoff.next.json --context context-ci.json --format json > context-unchanged.json
+          node -e 'const fs=require("node:fs"),a=require("./context-captured.json"),b=require("./context-unchanged.json");if(a.status!=="captured"||b.status!=="unchanged"||b.verification.status!=="verified"||b.activeConstraintCount!==1)process.exit(1);fs.copyFileSync("context-ci.json","context-ci-before.json")'
+          git switch -c changed-consumer-context
+          if npx --yes --offline --package="$PACKAGE" handoff-check context-check --handoff handoff.next.json --context context-ci.json --format json > context-changed.json; then
+            exit 1
+          else
+            CONTEXT_EXIT=$?
+            test "$CONTEXT_EXIT" -eq 1
+          fi
+          node -e 'const fs=require("node:fs"),r=require("./context-changed.json");if(r.status!=="attention"||r.verification.status!=="verified"||!r.findings.some(f=>f.code==="BRANCH_CHANGED")||!fs.readFileSync("context-ci.json").equals(fs.readFileSync("context-ci-before.json")))process.exit(1)'
           node -e 'const fs=require("node:fs");fs.writeFileSync("relations-manifest.json",JSON.stringify({schemaVersion:2,constraints:[{id:"A",revision:1,scope:"global",description:"Requires review",source:"synthetic:A"},{id:"B",revision:1,scope:"staging",description:"Review window",source:"synthetic:B",expiresAt:"2021-01-01T00:00:00Z"}]}));fs.writeFileSync("relations-plan.json",JSON.stringify({schemaVersion:1,relations:[{id:"R-1",kind:"requires",from:"A",to:"B"}]}))'
           npx --yes --offline --package="$PACKAGE" handoff-check relations-record --constraints relations-manifest.json --relations relations-plan.json --as-of 2020-01-01T00:00:00Z --output relations-registry.json
           npx --yes --offline --package="$PACKAGE" handoff-check relations --constraints relations-manifest.json --scope staging --relations relations-registry.json --as-of 2020-01-01T00:00:00Z --format json > relations-pass.json

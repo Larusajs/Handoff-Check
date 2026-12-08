@@ -35,8 +35,8 @@ Write a version 1 plan after reviewing the intended rule/targets:
 ```
 
 ```sh
-npx handoff-check@0.17.0 refs-record --refs refs-plan.json --output refs-registry.json
-npx handoff-check@0.17.0 refs-check --refs refs-registry.json --profile staging --format json
+npx handoff-check@0.18.0 refs-record --refs refs-plan.json --output refs-registry.json
+npx handoff-check@0.18.0 refs-check --refs refs-registry.json --profile staging --format json
 ```
 
 The profile is an example: select the intended configured profile, or use an

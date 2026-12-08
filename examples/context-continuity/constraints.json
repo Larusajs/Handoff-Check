@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "constraints": [
+    {
+      "id": "CTX-01",
+      "revision": 1,
+      "scope": "staging",
+      "description": "Review the synthetic staging change before proceeding",
+      "source": "synthetic:context-example"
+    }
+  ]
+}
