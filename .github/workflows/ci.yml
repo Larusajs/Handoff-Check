@@ -276,6 +276,8 @@ jobs:
           fi
           node -e 'const r=require("./snapshot-diff.json");if(r.schemaVersion!==1||r.status!=="different"||r.changes[0].fields[0].field!=="description"||r.beforeCount!==1||r.afterCount!==1)process.exit(1)'
           npx --yes --offline --package="$PACKAGE" handoff-check diff --before handoff.after.json --after handoff.after.json --format markdown > unchanged-diff.md
+          npx --yes --offline --package="$PACKAGE" handoff-check diff --before handoff.after.json --after handoff.after.json --summary --format json > aggregate-diff.json
+          node -e 'const r=require("./aggregate-diff.json");if(r.kind!=="snapshot-diff-summary"||r.status!=="unchanged"||r.unchangedCount!==1||"scope" in r||"changes" in r)process.exit(1)'
           if npx --yes --offline --package="$PACKAGE" handoff-check setup > setup.out 2> setup.err; then
             echo "Expected noninteractive setup rejection"
             exit 1

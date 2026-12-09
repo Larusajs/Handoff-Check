@@ -11,8 +11,16 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import diffSchema from "../schemas/diff.v1.schema.json" with { type: "json" };
+import summarySchema from "../schemas/diff-summary.v1.schema.json" with {
+  type: "json",
+};
 import type { Constraint } from "../src/contracts.js";
-import { diffSnapshots, diffText } from "../src/diff.js";
+import {
+  diffSnapshots,
+  diffSummaryText,
+  diffText,
+  summarizeDiff,
+} from "../src/diff.js";
 import { setupPlan, writeSetup } from "../src/setup.js";
 import { parseHandoff, parseManifest } from "../src/validation.js";
 import { snapshot, verify } from "../src/verifier.js";
@@ -50,6 +58,147 @@ const answers = {
   task: "Initial task",
 };
 const cli = resolve("dist/cli.js");
+test("aggregate diff omits identities and values while reporting retained coverage", () => {
+  const before = capture([rule, { ...rule, id: "private-removed" }]);
+  const after = capture([
+    {
+      ...rule,
+      description: "SECRET payload",
+      source: "private-path",
+      revision: 2,
+    },
+    { ...rule, id: "private-added" },
+  ]);
+  const original = JSON.stringify([before, after]);
+  const result = summarizeDiff(diffSnapshots(before, after));
+  expect([
+    result.addedCount,
+    result.removedCount,
+    result.changedCount,
+    result.retainedDetailCount,
+    result.unavailableDetailCount,
+  ]).toEqual([1, 1, 1, 1, 0]);
+  expect(result.fieldCounts).toEqual([
+    { field: "description", count: 1 },
+    { field: "source", count: 1 },
+    { field: "revision", count: 1 },
+  ]);
+  for (const output of [
+    JSON.stringify(result),
+    diffSummaryText(result, false),
+    diffSummaryText(result, true),
+  ]) {
+    for (const secret of [
+      "SECRET",
+      "private-",
+      "rule-a",
+      "staging",
+      "sha256:",
+      "2026-11-26",
+      "Task",
+    ])
+      expect(output).not.toContain(secret);
+  }
+  expect(JSON.stringify([before, after])).toBe(original);
+  const validate = new Ajv2020().compile(summarySchema);
+  expect(validate(result)).toBe(true);
+  expect(validate({ ...result, scope: "secret" })).toBe(false);
+  expect(
+    validate({ ...result, fieldCounts: [{ field: "secret", count: 1 }] }),
+  ).toBe(false);
+  const hashes = summarizeDiff(
+    diffSnapshots(
+      capture([rule], false),
+      capture([{ ...rule, revision: 2 }], false),
+    ),
+  );
+  expect(hashes.retainedDetailCount).toBe(0);
+  expect(hashes.unavailableDetailCount).toBe(1);
+  expect(hashes.fieldCounts).toEqual([]);
+  expect(summarizeDiff(diffSnapshots(capture([]), capture([]))).status).toBe(
+    "unchanged",
+  );
+});
+
+test("CLI summary preserves exit codes, hides invalid input details and leaves files unchanged", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "handoff-summary-"));
+  try {
+    const before = JSON.stringify(capture([rule]));
+    const after = JSON.stringify(
+      capture([{ ...rule, description: "PRIVATE-DESCRIPTION" }]),
+    );
+    await writeFile(join(cwd, "before.json"), before);
+    await writeFile(join(cwd, "after.json"), after);
+    const args = [
+      "diff",
+      "--summary",
+      "--before",
+      "before.json",
+      "--after",
+      "after.json",
+    ];
+    for (const format of ["json", "text", "markdown"]) {
+      const result = await run(cwd, [...args, "--format", format]);
+      expect(result.code).toBe(1);
+      expect(result.err).toBe("");
+      expect(result.out).not.toContain("PRIVATE");
+      expect(result.out).not.toContain("rule-a");
+    }
+    expect(
+      (
+        await run(cwd, [
+          "diff",
+          "--summary",
+          "--before",
+          "before.json",
+          "--after",
+          "before.json",
+        ])
+      ).code,
+    ).toBe(0);
+    for (const extra of [
+      ["--after", "PRIVATE-MISSING"],
+      ["--PRIVATE-OPTION"],
+      ["--format", "PRIVATE-FORMAT"],
+    ]) {
+      const result = await run(cwd, [...args, ...extra]);
+      expect(result.code).toBe(2);
+      expect(result.out).toBe("");
+      expect(result.err).not.toContain("PRIVATE");
+      expect(result.err).toContain("Summary unavailable");
+    }
+    await writeFile(join(cwd, "invalid.json"), '{"PRIVATE-KEY":true}');
+    const invalid = await run(cwd, [
+      "diff",
+      "--summary",
+      "--before",
+      "invalid.json",
+      "--after",
+      "after.json",
+      "--format",
+      "json",
+    ]);
+    expect(invalid.code).toBe(2);
+    expect(invalid.err).not.toContain("PRIVATE");
+    expect(JSON.parse(invalid.err).status).toBe("invalid");
+    expect((await run(cwd, ["verify", "--summary"])).code).toBe(2);
+    const childFlag = await run(cwd, [
+      "run",
+      "--as-of",
+      "PRIVATE-CLOCK",
+      "--",
+      "node",
+      "--summary",
+    ]);
+    expect(childFlag.code).toBe(2);
+    expect(childFlag.err).toContain("--as-of");
+    expect(childFlag.err).not.toContain("Summary unavailable");
+    expect(await readFile(join(cwd, "before.json"), "utf8")).toBe(before);
+    expect(await readFile(join(cwd, "after.json"), "utf8")).toBe(after);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
 async function run(cwd: string, args: string[]) {
   const child = Bun.spawn(["node", cli, ...args], {
     cwd,
