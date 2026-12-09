@@ -8,7 +8,12 @@ import { checkCommand } from "./check-cli.js";
 import { codexHookConfig, codexHookTest } from "./codex-hooks.js";
 import { loadConfig, readJsonRecord, selectProfile } from "./config.js";
 import { contextCommand } from "./context-cli.js";
-import { diffSnapshots, diffText } from "./diff.js";
+import {
+  diffSnapshots,
+  diffSummaryText,
+  diffText,
+  summarizeDiff,
+} from "./diff.js";
 import { doctor } from "./doctor.js";
 import { initialize } from "./initialize.js";
 import { hookConfig, lifecycleHook, readHookInput } from "./lifecycle.js";
@@ -68,6 +73,7 @@ Options:
   --registry <path>     review/check/run: explicit review registry (resolved from cwd)
   --owner <owner>       review-record: owner of explicitly reviewed active rules
   --review-by <UTC>     review-record: review deadline, later than capture time
+  --summary            diff: aggregate counts only; omit input-derived details
   --before <path>       diff: saved snapshot before the change
   --after <path>        diff: saved snapshot after the change
   --constraints <path>  Manifest file (default: constraints.json)
@@ -109,8 +115,12 @@ Invalid invocation/input returns 2; explain/init/snapshot/hook-config succeed wi
 
 async function main(): Promise<number> {
   let format = "text";
+  const rawArgs = process.argv.slice(2);
+  const diagnosticSeparator = rawArgs.indexOf("--");
+  const summaryRequested = rawArgs
+    .slice(0, diagnosticSeparator < 0 ? undefined : diagnosticSeparator)
+    .some((arg) => arg === "--summary" || arg.startsWith("--summary="));
   try {
-    const rawArgs = process.argv.slice(2);
     const runCommand = rawArgs[0] === "run";
     const separator = rawArgs.indexOf("--");
     const wrapperArgs =
@@ -140,6 +150,7 @@ async function main(): Promise<number> {
         "git-context": { type: "boolean" },
         task: { type: "string" },
         output: { type: "string" },
+        summary: { type: "boolean" },
         before: { type: "string" },
         after: { type: "string" },
         registry: { type: "string" },
@@ -367,7 +378,9 @@ async function main(): Promise<number> {
     }
     if (command === "diff" || command === "setup") {
       const allowed =
-        command === "diff" ? ["before", "after", "format"] : ["dry-run"];
+        command === "diff"
+          ? ["before", "after", "format", "summary"]
+          : ["dry-run"];
       for (const key of Object.keys(values)) {
         if (
           key === "format" &&
@@ -395,13 +408,18 @@ async function main(): Promise<number> {
         (await readJsonRecord(resolve(cwd, values.after))).input,
       );
       const result = diffSnapshots(before, after);
+      const output = values.summary ? summarizeDiff(result) : result;
       process.stdout.write(
         format === "json"
-          ? `${JSON.stringify(result, null, 2)}\n`
-          : diffText(result, format === "markdown"),
+          ? `${JSON.stringify(output, null, 2)}\n`
+          : values.summary
+            ? diffSummaryText(summarizeDiff(result), format === "markdown")
+            : diffText(result, format === "markdown"),
       );
       return result.status === "unchanged" ? 0 : 1;
     }
+    if (values.summary !== undefined)
+      throw new InputError("--summary is diff-only");
     if (values.before !== undefined || values.after !== undefined)
       throw new InputError("--before and --after are diff-only");
     if (values.profile !== undefined) {
@@ -786,8 +804,11 @@ async function main(): Promise<number> {
     }
     return result.status === "verified" ? 0 : 1;
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Unexpected failure";
+    const message = summaryRequested
+      ? "Summary unavailable: invalid invocation or snapshots. Run without --summary locally for details."
+      : error instanceof Error
+        ? error.message
+        : "Unexpected failure";
     if (format === "json")
       process.stderr.write(
         `${JSON.stringify({ schemaVersion: 1, status: "invalid", error: message })}\n`,

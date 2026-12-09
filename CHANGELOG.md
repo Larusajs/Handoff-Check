@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.19.0
+
+- Add explicit `diff --summary` in text, JSON and Markdown: aggregate change
+  counts, retained-detail coverage and fixed field counts without input-derived
+  identities or values. Default detailed diffs and exit codes remain unchanged.
+- Suppress input-derived CLI error details when summary mode is requested.
+- Document structural disclosure limits and deliberate baseline review/adoption.
+
 ## 0.18.0
 
 - Add standalone current-clock context-record/context-check for explicit handoff-byte and invocation-repository Git continuity, with mandatory existing content-aware nonempty verification.

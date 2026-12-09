@@ -39,7 +39,7 @@ delivery or human pilot result is claimed.
 The maintainer selected this priority; no human demand or usability is established.
 Section selectors remain deferred and existing whole-file hashes are unchanged.
 
-Status: implementation milestones through 0.18 are implemented; platform/release
+Status: implementation milestones through 0.19 are implemented; platform/release
 acceptance gates apply, and human pilot evidence and later milestones remain proposed.
 Research reviewed: 2026-11-24. Version labels below are targets, not release promises.
 
@@ -76,8 +76,10 @@ unchanged.
 3. **0.18, implemented:** standalone Git continuity selected after the dated
    technical comparison. Final source/platform/artifact acceptance gates apply;
    section-level source bindings remain a deferred, separate contract.
-4. Improve baseline-change review and intentionally sanitized public reports while
-   preserving deliberate adoption and private input boundaries.
+4. **0.19, implemented:** explicit aggregate snapshot-diff summaries under
+   [ADR 0019](decisions/0019-aggregate-diff-summary.md), preserving deliberate
+   adoption and private input boundaries. Counts remain visible; no automatic
+   secret detection or human validation is claimed.
 5. Explore human-authored decision rationale, rule-maintenance and task-filtering
    hypotheses only with concrete use cases and explicit applicability semantics.
 

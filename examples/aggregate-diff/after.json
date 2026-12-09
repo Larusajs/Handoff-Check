@@ -1,0 +1,20 @@
+{
+  "task": "Review proposed baseline",
+  "scope": "staging",
+  "capturedAt": "2026-11-24T10:00:00.000Z",
+  "schemaVersion": 3,
+  "activeConstraints": [
+    {
+      "id": "MIGRATION-REVIEW",
+      "revision": 1,
+      "contentHash": "sha256:8a97b939ef414285156fbed0a173e885aaf758791ff1509992a24f9b39740bc5",
+      "content": {
+        "id": "MIGRATION-REVIEW",
+        "scope": "staging",
+        "description": "Require two reviewers before applying staging migrations",
+        "source": "synthetic:migration-policy",
+        "revision": 1
+      }
+    }
+  ]
+}

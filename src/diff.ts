@@ -8,6 +8,86 @@ import { markdownText, terminalText } from "./render.js";
 import { InputError } from "./validation.js";
 import { fieldChanges } from "./verifier.js";
 
+export const summaryNotice =
+  "Aggregate declaration comparison only. Counts and field names remain visible. No rule identity, text, hash, project, scope, path or capture metadata is included. This is not verification, approval, authentication or automatic secret detection.";
+
+const summaryFields = [
+  "id",
+  "scope",
+  "description",
+  "source",
+  "expiresAt",
+  "revokedAt",
+  "replacedBy",
+  "supersededAt",
+  "revision",
+] as const;
+
+export interface DiffSummary {
+  schemaVersion: 1;
+  kind: "snapshot-diff-summary";
+  status: "unchanged" | "different";
+  beforeCount: number;
+  afterCount: number;
+  unchangedCount: number;
+  addedCount: number;
+  removedCount: number;
+  changedCount: number;
+  retainedDetailCount: number;
+  unavailableDetailCount: number;
+  fieldCounts: { field: (typeof summaryFields)[number]; count: number }[];
+  notice: typeof summaryNotice;
+}
+
+/** Allowlisted aggregation: never copy user-authored values into this output. */
+export function summarizeDiff(result: SnapshotDiff): DiffSummary {
+  const changed = result.changes.filter((change) => change.kind === "CHANGED");
+  const retainedDetailCount = changed.filter(
+    (change) => change.fields !== undefined,
+  ).length;
+  return {
+    schemaVersion: 1,
+    kind: "snapshot-diff-summary",
+    status: result.status,
+    beforeCount: result.beforeCount,
+    afterCount: result.afterCount,
+    unchangedCount: result.unchangedCount,
+    addedCount: result.changes.filter((change) => change.kind === "ADDED")
+      .length,
+    removedCount: result.changes.filter((change) => change.kind === "REMOVED")
+      .length,
+    changedCount: changed.length,
+    retainedDetailCount,
+    unavailableDetailCount: changed.length - retainedDetailCount,
+    fieldCounts: summaryFields.flatMap((field) => {
+      const count = changed.filter((change) =>
+        change.fields?.some((item) => item.field === field),
+      ).length;
+      return count ? [{ field, count }] : [];
+    }),
+    notice: summaryNotice,
+  };
+}
+
+export function diffSummaryText(
+  result: DiffSummary,
+  markdown: boolean,
+): string {
+  return `${[
+    markdown
+      ? "# Handoff Check aggregate snapshot diff"
+      : "AGGREGATE SNAPSHOT DIFF",
+    result.status.toUpperCase(),
+    `${result.beforeCount} before | ${result.afterCount} after | ${result.unchangedCount} unchanged`,
+    `${result.addedCount} added | ${result.removedCount} removed | ${result.changedCount} changed`,
+    `${result.retainedDetailCount} changed rules with retained details | ${result.unavailableDetailCount} unavailable`,
+    ...result.fieldCounts.map(
+      ({ field, count }) => `${field}: ${count} changed rules`,
+    ),
+    result.notice,
+  ].join(markdown ? "\n\n" : "\n")}\n`;
+}
+
 export interface SnapshotDiff {
   schemaVersion: 1;
   status: "unchanged" | "different";

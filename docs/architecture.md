@@ -1,5 +1,10 @@
 # Architecture
 
+Explicit diff --summary projects the existing pure snapshot diff into an
+allowlisted aggregate contract. It exposes counts and fixed field names only;
+CLI errors suppress input-derived diagnostics in this mode. Existing detailed
+diff/verification contracts remain unchanged. See ADR 0019.
+
 Handoff Check compares declared handoff IDs against a reviewed local manifest for
 one scope at one instant. It complements task summaries rather than generating or
 interpreting them.
