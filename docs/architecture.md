@@ -1,5 +1,10 @@
 # Architecture
 
+Standalone review-plan reuses the pure review result unchanged, then selects
+current active review deadlines in an explicit UTC horizon. CLI selectors match
+review and never read handoffs. Existing maintenance gates and schemas remain
+unchanged. See ADR 0020.
+
 Explicit diff --summary projects the existing pure snapshot diff into an
 allowlisted aggregate contract. It exposes counts and fixed field names only;
 CLI errors suppress input-derived diagnostics in this mode. Existing detailed

@@ -39,7 +39,7 @@ delivery or human pilot result is claimed.
 The maintainer selected this priority; no human demand or usability is established.
 Section selectors remain deferred and existing whole-file hashes are unchanged.
 
-Status: implementation milestones through 0.19 are implemented; platform/release
+Status: implementation milestones through 0.20 are implemented; platform/release
 acceptance gates apply, and human pilot evidence and later milestones remain proposed.
 Research reviewed: 2026-11-24. Version labels below are targets, not release promises.
 
@@ -80,7 +80,11 @@ unchanged.
    [ADR 0019](decisions/0019-aggregate-diff-summary.md), preserving deliberate
    adoption and private input boundaries. Counts remain visible; no automatic
    secret detection or human validation is claimed.
-5. Explore human-authored decision rationale, rule-maintenance and task-filtering
+5. **0.20, implemented:** standalone upcoming review planning under
+   [ADR 0020](decisions/0020-upcoming-review-planning.md). Explicit horizons leave
+   existing review classifications and gates unchanged. This remains a maintainer
+   hypothesis without measured demand or human completion claims.
+6. Explore human-authored decision rationale, further rule-maintenance and task-filtering
    hypotheses only with concrete use cases and explicit applicability semantics.
 
 The [official Codex hook contract](https://learn.chatgpt.com/docs/hooks) informs the

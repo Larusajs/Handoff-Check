@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "LOGGING",
+      "revision": 1,
+      "contentHash": "sha256:4ec2d62462da886c3fbe97eb2e1f7a7183f038da2280d7b9e006c75939e89919",
+      "owner": "platform-team",
+      "reviewedAt": "2026-12-09T12:00:00.000Z",
+      "reviewBy": "2026-12-17T12:00:00.000Z"
+    },
+    {
+      "id": "MIGRATION",
+      "revision": 1,
+      "contentHash": "sha256:2c2f1d881046b33b715efd890d1676b4175a16d5fe53ede4fd4e1fce1c746888",
+      "owner": "platform-team",
+      "reviewedAt": "2026-12-09T12:00:00.000Z",
+      "reviewBy": "2026-12-17T12:00:00.000Z"
+    }
+  ]
+}

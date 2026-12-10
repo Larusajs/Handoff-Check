@@ -148,6 +148,14 @@ jobs:
           fi
           node -e 'const fs=require("node:fs"),r=require("./gate-invalid-report.json");if(r.schemaVersion!==2||r.status!=="invalid"||r.checks.verification.status!=="passed"||r.checks.relations.status!=="invalid"||fs.existsSync("GATE-MUST-NOT-START")||fs.readFileSync("gate-blocked.out","utf8")!==""||fs.readFileSync("gate-invalid.out","utf8")!==""||!fs.readFileSync("gate-blocked.err","utf8").includes("CONFLICT"))process.exit(1)'
           npx --yes --offline --package="$PACKAGE" handoff-check review-record --owner ci-team --review-by 2021-01-01T00:00:00Z --as-of 2020-01-01T00:00:00Z --output rules.review.json
+          if npx --yes --offline --package="$PACKAGE" handoff-check review-plan --registry rules.review.json --as-of 2020-12-25T00:00:00Z --within-days 7 --format json > review-plan.json; then
+            echo "Expected upcoming review attention"
+            exit 1
+          else
+            PLAN_EXIT=$?
+            test "$PLAN_EXIT" -eq 1
+          fi
+          node -e 'const r=require("./review-plan.json");if(r.kind!=="review-plan"||r.dueSoonCount!==1||r.review.status!=="current"||r.windowEnd!=="2021-01-01T00:00:00.000Z")process.exit(1)'
           npx --yes --offline --package="$PACKAGE" handoff-check review --registry rules.review.json --as-of 2020-01-01T00:00:00Z --format json > review-current.json
           node -e 'const r=require("./review-current.json");if(r.kind!=="rule-review"||r.status!=="current"||r.currentReviewCount!==1||r.rules[0].owner!=="ci-team")process.exit(1)'
           node -e 'const fs=require("node:fs");fs.writeFileSync("policy.txt","reviewed synthetic policy\n");fs.writeFileSync("source-bindings.json",JSON.stringify({schemaVersion:1,bindings:[{id:"C-01",path:"policy.txt"}]}))'

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "constraints": [
+    {
+      "id": "MIGRATION",
+      "scope": "staging",
+      "revision": 1,
+      "description": "Review migration changes",
+      "source": "synthetic:migration-policy"
+    },
+    {
+      "id": "LOGGING",
+      "scope": "global",
+      "revision": 1,
+      "description": "Keep operational logs free of sensitive data",
+      "source": "synthetic:logging-policy"
+    }
+  ]
+}
