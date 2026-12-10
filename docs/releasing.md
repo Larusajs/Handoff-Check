@@ -51,3 +51,13 @@ Version updates must keep package.json, bun.lock, changelog and examples current
 Generated agent commands and CI templates use the package metadata version.
 Existing integrations are preserved; review their pinned version explicitly when
 upgrading.
+
+## Platform coverage
+
+Hosted CI validates Linux x64, Windows x64 and macOS 15 Intel using the standard
+`ubuntu-latest`, `windows-latest` and `macos-15-intel` runner labels. The explicit
+macOS label avoids depending on the ARM pool that encountered capacity delays
+during release validation. This is not a runner availability guarantee or hosted
+Apple Silicon coverage. Local Apple Silicon checks are separate observations.
+See the [GitHub runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+for supported standard labels. No test steps or release gates are skipped.
