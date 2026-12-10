@@ -73,6 +73,7 @@ async function report(
   return combinedReport(result.report, result.inputs);
 }
 
+// Serial Node fixture comparisons need an aggregate budget, not a CLI latency limit.
 test("plain v1/v2 outputs match 24 actual published 0.14 fixtures and old schemas remain unchanged", async () => {
   const cwd = await fixture();
   try {
@@ -118,7 +119,7 @@ test("plain v1/v2 outputs match 24 actual published 0.14 fixtures and old schema
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
-});
+}, 30_000);
 
 test("report v1/v2 preserves nested results, exact raw identities and strict schema role coupling", async () => {
   const cwd = await fixture();
