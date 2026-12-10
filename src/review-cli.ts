@@ -9,6 +9,11 @@ import {
   reviewText,
 } from "./review.js";
 import {
+  planReviews,
+  reviewPlanText,
+  reviewWindowDays,
+} from "./review-plan.js";
+import {
   InputError,
   identifier,
   parseManifest,
@@ -24,6 +29,7 @@ interface ReviewOptions {
   registry?: string;
   owner?: string;
   "review-by"?: string;
+  "within-days"?: string;
   "as-of"?: string;
   output?: string;
   format: string;
@@ -31,9 +37,15 @@ interface ReviewOptions {
 
 export async function reviewCommand(
   cwd: string,
-  command: "review" | "review-record",
+  command: "review" | "review-record" | "review-plan",
   options: ReviewOptions,
 ): Promise<number> {
+  let withinDays = 7;
+  if (command === "review-plan" && options["within-days"] !== undefined) {
+    if (!/^[1-9][0-9]{0,2}(?![\s\S])/.test(options["within-days"]))
+      throw new InputError("--within-days: expected an integer from 1 to 365");
+    withinDays = reviewWindowDays(Number(options["within-days"]));
+  }
   if (
     options.profile !== undefined &&
     [options.scope, options.constraints].some((v) => v !== undefined)
@@ -44,9 +56,9 @@ export async function reviewCommand(
   for (const key of ["config", "constraints", "registry", "output"] as const)
     if (options[key] !== undefined && !options[key].trim())
       throw new InputError(`--${key}: expected a non-empty path`);
-  if (command === "review" && options.registry === undefined)
+  if (command !== "review-record" && options.registry === undefined)
     throw new InputError(
-      "review requires --registry <review-file>; no review file is discovered implicitly",
+      `${command} requires --registry <review-file>; no review file is discovered implicitly`,
     );
   if (
     command === "review-record" &&
@@ -74,12 +86,21 @@ export async function reviewCommand(
     ),
   );
   checkProject(manifest, undefined, config.projectId);
-  if (command === "review") {
+  if (command !== "review-record") {
     const registry = parseReviewRegistry(
       await readJson(resolve(cwd, options.registry as string), true),
     );
     const asOf = options["as-of"] ?? new Date().toISOString();
     timestamp(asOf, "--as-of");
+    if (command === "review-plan") {
+      const result = planReviews(manifest, registry, scope, asOf, withinDays);
+      process.stdout.write(
+        options.format === "json"
+          ? `${JSON.stringify(result, null, 2)}\n`
+          : reviewPlanText(result, options.format === "markdown"),
+      );
+      return result.status === "clear" ? 0 : 1;
+    }
     const result = reviewRules(manifest, registry, scope, asOf);
     process.stdout.write(
       options.format === "json"

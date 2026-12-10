@@ -46,6 +46,7 @@ Usage: handoff-check verify --scope <scope> [options]
        handoff-check check [--profile <name>] [--registry <review-file>] [--sources <source-registry>] [--relations <registry>] [options]
        handoff-check source-check --sources <source-registry> [options]
        handoff-check source-record --bindings <binding-plan> [--output <new-file>] [options]
+       handoff-check review-plan --registry <review-file> [--within-days <1..365>] [--profile <name>] [--format text|json|markdown]
        handoff-check review --registry <review-file> [--profile <name>] [--format text|json|markdown]
        handoff-check review-record --owner <owner> --review-by <UTC time> [--output <new-file>] [options]
        handoff-check run [--profile <name> | --scope <scope>] [--config <path>] -- <executable> [args...]
@@ -70,8 +71,9 @@ Options:
   --relations <path>    check/run/relations: registry; relations-record: plan, cwd relative
   --sources <path>      source-check/check/run: explicit local-source registry (cwd relative)
   --bindings <path>     source-record: explicit rule/path binding plan (cwd relative)
-  --registry <path>     review/check/run: explicit review registry (resolved from cwd)
+  --registry <path>     review/review-plan/check/run: explicit review registry (resolved from cwd)
   --owner <owner>       review-record: owner of explicitly reviewed active rules
+  --within-days <days> review-plan: upcoming deadline window, 1..365 (default: 7)
   --review-by <UTC>     review-record: review deadline, later than capture time
   --summary            diff: aggregate counts only; omit input-derived details
   --before <path>       diff: saved snapshot before the change
@@ -101,6 +103,7 @@ Options:
   --help               Show this help
 
 Exit codes: verify 0 verified / 1 mismatch; diff 0 unchanged / 1 different; doctor 0 healthy / 1 attention.
+Review-plan: 0 clear / 1 upcoming or existing review attention.
 Review: 0 current maintenance / 1 attention (including zero active); never changes rule applicability/default run.
 Relations: standalone 0 satisfied / 1 attention (including no applicable edges); invalid input 2.
 Source-check: 0 unchanged / 1 attention (including zero active); no implicit source reads by verify/run.
@@ -156,6 +159,7 @@ async function main(): Promise<number> {
         registry: { type: "string" },
         owner: { type: "string" },
         "review-by": { type: "string" },
+        "within-days": { type: "string" },
         sources: { type: "string" },
         bindings: { type: "string" },
         relations: { type: "string" },
@@ -198,15 +202,18 @@ async function main(): Promise<number> {
         "run",
         "review",
         "review-record",
+        "review-plan",
         "source-check",
         "source-record",
       ].includes(positionals[0] ?? "")
     )
       throw new InputError(
-        "Expected command: verify, check, snapshot, explain, init, setup, diff, run, review, review-record, source-check, source-record, relations, relations-record, doctor, hook, hook-config, hook-test, refs-check, refs-record, context-record or context-check (use --help for usage)",
+        "Expected command: verify, check, snapshot, explain, init, setup, diff, run, review, review-record, review-plan, source-check, source-record, relations, relations-record, doctor, hook, hook-config, hook-test, refs-check, refs-record, context-record or context-check (use --help for usage)",
       );
     const cwd = process.cwd();
     const command = positionals[0];
+    if (values["within-days"] !== undefined && command !== "review-plan")
+      throw new InputError("--within-days is only supported by review-plan");
     if (values.source !== undefined && command !== "hook-test")
       throw new InputError("--source is only supported by hook-test");
     if (command === "context-record" || command === "context-check") {
@@ -321,7 +328,13 @@ async function main(): Promise<number> {
       throw new InputError(
         "--sources and --bindings are source-check/source-record-only",
       );
-    if (command === "review" || command === "review-record") {
+    if (
+      command === "review" ||
+      command === "review-record" ||
+      command === "review-plan"
+    ) {
+      if (command === "review-plan" && rawArgs.includes("--"))
+        throw new InputError("review-plan does not accept a command separator");
       const allowed = [
         "config",
         "profile",
@@ -329,8 +342,8 @@ async function main(): Promise<number> {
         "constraints",
         "as-of",
         "format",
-        ...(command === "review"
-          ? ["registry"]
+        ...(command !== "review-record"
+          ? ["registry", ...(command === "review-plan" ? ["within-days"] : [])]
           : ["owner", "review-by", "output"]),
       ];
       for (const key of Object.keys(values))

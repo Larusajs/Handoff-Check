@@ -7,11 +7,11 @@ Run the following only inside that disposable copy:
 ```sh
 git init
 git -c user.name="Synthetic Example" -c user.email="example@example.invalid" -c core.hooksPath=/dev/null commit --allow-empty -m "Create disposable context"
-npx handoff-check@0.19.0 verify --require-content --require-active
-npx handoff-check@0.19.0 context-record --output context.first.json --format json
-npx handoff-check@0.19.0 context-check --context context.first.json --format json
+npx handoff-check@0.20.0 verify --require-content --require-active
+npx handoff-check@0.20.0 context-record --output context.first.json --format json
+npx handoff-check@0.20.0 context-check --context context.first.json --format json
 git switch -c alternate-context
-npx handoff-check@0.19.0 context-check --context context.first.json --format json
+npx handoff-check@0.20.0 context-check --context context.first.json --format json
 ```
 
 On Windows, use the platform null device NUL for core.hooksPath. The first check

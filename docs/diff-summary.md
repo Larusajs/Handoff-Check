@@ -4,8 +4,8 @@ Use two already saved content-aware snapshots with matching scope and project
 binding. Review detailed differences locally first:
 
 ```sh
-npx handoff-check@0.19.0 diff --before saved.json --after proposed.json
-npx handoff-check@0.19.0 diff --before saved.json --after proposed.json --summary --format markdown
+npx handoff-check@0.20.0 diff --before saved.json --after proposed.json
+npx handoff-check@0.20.0 diff --before saved.json --after proposed.json --summary --format markdown
 ```
 
 The second command emits only aggregate counts and fixed field names. JSON and

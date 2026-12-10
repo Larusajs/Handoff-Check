@@ -4,8 +4,8 @@ Use these standalone commands when a reviewed handoff should be compared with
 the repository where the CLI is actually invoked:
 
 ```sh
-npx handoff-check@0.19.0 context-record --profile stage --output context.next.json --format json
-npx handoff-check@0.19.0 context-check --profile stage --context context.next.json --format json
+npx handoff-check@0.20.0 context-record --profile stage --output context.next.json --format json
+npx handoff-check@0.20.0 context-check --profile stage --context context.next.json --format json
 ```
 
 Choose an existing profile, or use the ordinary config/scope/input selectors.

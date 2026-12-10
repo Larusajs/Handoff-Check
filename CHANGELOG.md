@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.0
+
+- Add standalone `review-plan --registry <file> --within-days <1..365>` with
+  upcoming current review deadlines, deterministic ordering and explicit coverage.
+- Preserve existing review classifications inside the separate v1 plan contract;
+  due-soon attention does not mark reviews overdue or alter verification gates.
+- Document UTC boundaries, current applicability, privacy and non-authentication
+  limits. Add schema, synthetic example and boundary/process-level tests.
+
 ## 0.19.0
 
 - Add explicit `diff --summary` in text, JSON and Markdown: aggregate change
