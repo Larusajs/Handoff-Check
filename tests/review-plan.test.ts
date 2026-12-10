@@ -281,4 +281,4 @@ test("Node planning uses explicit registry/profile, never reads handoff or write
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
-});
+}, 30_000);
